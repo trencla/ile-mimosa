@@ -2,6 +2,10 @@
 
 Jeu de vie en 3D dans le navigateur, en français, avec un univers original. On parle français avec l'utilisateur.
 
+## Façon de travailler
+- Décider seul des étapes courantes : réglages, corrections, tests, envoi sur `main` une fois vérifié, mise à jour de la page Claude. Prévenir après coup, en bref.
+- Demander seulement avant de dépenser (crédits ElevenLabs, argent), de créer un compte, d'effacer une partie ou de rendre quelque chose public.
+
 ## Fichiers
 - `index.html` : tout le jeu (styles, page, moteur). Three.js r128 vient de cdnjs, sans étape de construction.
 - `histoires.js` : chapitres, scènes entre voisins, bavardages de l'île principale.
