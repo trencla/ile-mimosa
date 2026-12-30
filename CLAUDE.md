@@ -5,6 +5,8 @@ Jeu de vie en 3D dans le navigateur, en français, avec un univers original. On 
 ## Fichiers
 - `index.html` : tout le jeu (styles, page, moteur). Three.js r128 vient de cdnjs, sans étape de construction.
 - `histoires.js` : chapitres, scènes entre voisins, bavardages de l'île principale.
+- `personnage.js` : peaux, yeux, nez, bouches, barbes, coiffures et voiles du joueur. Pour ajouter une coiffure : une ligne dans `COIFFURES` avec sa famille.
+- `arrivee.js` : musiques d'arrivée calculées, une par île (`THEMES`, notes MIDI et temps). Aucun crédit ElevenLabs.
 - `archipel.js` : les trois îlots, leurs habitants, la quête, les rêves, les vacanciers.
 
 - `audio/` : musiques et ambiances par île, listées dans `PISTES`. Il manque celles de Braise, Givre et Canopée. ElevenLabs doit rester cité (menu et README).
@@ -15,7 +17,12 @@ Jeu de vie en 3D dans le navigateur, en français, avec un univers original. On 
 - `S` est la partie en cours, gardée dans localStorage sous `ile-mimosa-1`.
 - `window.ileMimosa` expose de quoi tester dans la console.
 
+- `menuPause()` : liste d'options à la Pokémon (Y, Menu ou Échap, bouton Menu au doigt). Une nouvelle page s'ajoute dans `OPTIONS`. `quitte()` ferme une page et revient à la liste, `fermer()` ferme tout.
+- `grandeArrivee()` : traversée, portrait et fête d'une nouvelle partie. `filme(f, ms)` pilote la caméra, `annonceIle()` affiche le nom d'une île avec sa musique, `creerPerso()` ouvre la création du personnage.
+- Les traits du visage sont dans `S.tenue` (`yx`, `cY`, `sc`, `nz`, `bc`, `bb`), valeurs par défaut dans `tenueDe()`, contrôle dans `nettoie()` par `TRAITS`.
+
 ## Règles à respecter
+- Les traits sont offerts à tous et décrits par leur forme ou leur couleur, jamais par une origine. Le tirage au hasard mélange tout.
 - Les anciennes parties doivent toujours se charger : toute nouvelle donnée passe par `neuf()`, `migre()` (monter `S.v`) et `nettoie()`.
 - Un code d'île vient de quelqu'un d'autre : `nettoie()` ne garde que ce que le jeu connaît.
 - Insérer un objectif au milieu de `BUTS` décale les parties en cours : ajouter à la fin.
