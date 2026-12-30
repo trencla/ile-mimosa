@@ -7,6 +7,7 @@ Jeu de vie en 3D dans le navigateur, en français, avec un univers original. On 
 - `histoires.js` : chapitres, scènes entre voisins, bavardages de l'île principale.
 - `personnage.js` : peaux, yeux, nez, bouches, barbes, coiffures et voiles du joueur. Pour ajouter une coiffure : une ligne dans `COIFFURES` avec sa famille.
 - `arrivee.js` : musiques d'arrivée calculées, une par île (`THEMES`, notes MIDI et temps). Aucun crédit ElevenLabs.
+- `voix.js` : petites voix des habitants (syllabes françaises, formants), hauteur selon `ton`.
 - `archipel.js` : les trois îlots, leurs habitants, la quête, les rêves, les vacanciers.
 
 - `audio/` : musiques et ambiances par île, listées dans `PISTES`. Il manque celles de Braise, Givre et Canopée. ElevenLabs doit rester cité (menu et README).
@@ -20,6 +21,8 @@ Jeu de vie en 3D dans le navigateur, en français, avec un univers original. On 
 - `menuPause()` : liste d'options à la Pokémon (Y, Menu ou Échap, bouton Menu au doigt). Une nouvelle page s'ajoute dans `OPTIONS`. `quitte()` ferme une page et revient à la liste, `fermer()` ferme tout.
 - `grandeArrivee()` : traversée, portrait et fête d'une nouvelle partie. `filme(f, ms)` pilote la caméra, `annonceIle()` affiche le nom d'une île avec sa musique, `creerPerso()` ouvre la création du personnage.
 - Les traits du visage sont dans `S.tenue` (`yx`, `cY`, `sc`, `nz`, `bc`, `bb`), valeurs par défaut dans `tenueDe()`, contrôle dans `nettoie()` par `TRAITS`.
+
+- Son sur iPad : `sessionSon()` contourne le mode silencieux, `reveilleSon()` relance le son à chaque geste (`touchend`, `click`). Ne pas démarrer le son hors d'un geste.
 
 ## Règles à respecter
 - Les traits sont offerts à tous et décrits par leur forme ou leur couleur, jamais par une origine. Le tirage au hasard mélange tout.

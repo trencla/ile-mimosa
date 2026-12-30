@@ -201,6 +201,7 @@ kbd.A{background:#2e8540}kbd.B{background:#c9302c}kbd.X{background:#2466b8}kbd.Y
 <script src="archipel.js"></script>
 <script src="personnage.js"></script>
 <script src="arrivee.js"></script>
+<script src="voix.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s), PI=Math.PI, {sin,cos,abs,min,max,hypot,floor,sqrt,atan2}=Math;
@@ -567,12 +568,29 @@ function majAudio(){if(!AC||AC.state!=='running')return;const P=S&&enJeu?PISTES[
 let air=null,jusque=0;
 function musiqueArrivee(z,entiere){if(!AC||!S||!S.son||!volume('vm')||document.hidden)return;if(air)air.coupe(.3);air=ARRIVEE.joue(AC,gM,z,1.5*volume('vm')/2,entiere);jusque=air.fin-1}
 function coupeArrivee(){if(air){air.coupe(.6);air=null}jusque=0}
-function demarreSon(){if(AC){AC.resume&&AC.resume();return}try{AC=new (window.AudioContext||window.webkitAudioContext)();gM=AC.createGain();gM.gain.value=.8;gM.connect(AC.destination)}catch(e){return}
+/* iPad et iPhone : sans cela, le mode silencieux coupe tout le son calculé par la page.
+   On se déclare comme lecteur de musique ; sur les anciens iOS, un fichier muet en boucle a le même effet. */
+const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1;let muet=null,essai=0;
+function sessionSon(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  if(!IOS)return;if(!muet){const n=8000,b=new Uint8Array(44+n),v=new DataView(b.buffer),t=(o,x)=>[...x].forEach((c,i)=>b[o+i]=c.charCodeAt(0));t(0,'RIFF');v.setUint32(4,36+n,true);t(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);t(36,'data');v.setUint32(40,n,true);b.fill(128,44);
+    let x='';for(const c of b)x+=String.fromCharCode(c);muet=document.createElement('audio');muet.loop=true;muet.setAttribute('playsinline','');muet.src='data:audio/wav;base64,'+btoa(x)}
+  if(muet.paused&&!document.hidden)muet.play().catch(()=>{})}
+function ouvreSon(){AC=new (window.AudioContext||window.webkitAudioContext)();gM=AC.createGain();gM.gain.value=1.15;const c=AC.createDynamicsCompressor();c.threshold.value=-9;c.ratio.value=6;c.attack.value=.004;c.release.value=.16;gM.connect(c).connect(AC.destination);for(const n in canaux)delete canaux[n];air=null;jusque=0;essai=0;finVoix=0}
+/* à chaque geste : on réveille le son, et on le reconstruit s'il refuse de repartir */
+function reveilleSon(){if(!AC)return;sessionSon();if(AC.state==='running'){essai=0;return}
+  if(essai&&performance.now()-essai>1500){try{AC.close().catch(()=>{});ouvreSon()}catch(e){}}
+  if(!essai)essai=performance.now();try{const p=AC.resume();p&&p.catch(()=>{});const b=AC.createBufferSource();b.buffer=AC.createBuffer(1,1,22050);b.connect(AC.destination);b.start(0)}catch(e){}}
+for(const n of['touchend','click','keyup'])addEventListener(n,()=>{if(enJeu)reveilleSon()},true);
+/* voix : une syllabe à la fois, jamais plus de seize par seconde */
+let finVoix=0;
+function voix(s,ton,v=1,t=0){if(!AC||AC.state!=='running'||!S||!S.son||!volume('vv'))return;const a=AC.currentTime+t;if(a<finVoix)return;finVoix=a+.058;VOIX.syllabe(AC,gM,s,ton,.24*v*volume('vv')/2,a)}
+function babille(txt,ton,v=1,n=14){VOIX.decoupe(txt).slice(0,n).forEach((s,i)=>voix(s,ton,v,.02+i*.082))}
+function demarreSon(){if(AC){reveilleSon();return}sessionSon();try{ouvreSon()}catch(e){return}reveilleSon();
   setInterval(majAudio,400);
   let tp=AC.currentTime+.3,pas=0,mel=[];const ac=[[48,55,64,71],[45,52,60,67],[41,53,57,64],[43,50,59,64]],gam=[72,74,76,79,81,84];
   setInterval(()=>{if(document.hidden||AC.state!=='running'||!S||!S.son||!enJeu||!volume('vm')||vraieMusique()||AC.currentTime<jusque){tp=AC.currentTime+.2;return}
     const nuit=S.min>1200||S.min<360,dp=nuit?.42:.3;
-    if(tp<AC.currentTime)tp=AC.currentTime+.1;
+    if(tp<AC.currentTime||tp>AC.currentTime+3)tp=AC.currentTime+.1;
     while(tp<AC.currentTime+.6){const m=floor(pas/8)%4,b=pas%8,t=tp-AC.currentTime;
       if(pas%64===0){let k=2;mel=[...Array(16)].map((_,i)=>{k=clamp(k+pick([-1,-1,0,1,1,2,-2]),0,5);return rnd()<(i%2?.4:.75)?gam[k]:0})}
       const A=ac[m];if(b===0)bip(freq(A[0]),t,1.3,'sine',.075);if([2,4,5,7].includes(b))bip(freq(A[1+(b+m)%3]),t,.5,'triangle',.026);
@@ -916,9 +934,9 @@ const sortir=()=>{son('porte');return fondu(()=>{interieur=false;J.x=LIEUX.maiso
 let cause=false,occupe=0,dial=null,sel=0;
 const D=$('#dial'),Dp=D.querySelector('p'),Dn=D.querySelector('.t');
 function dire(q,txt,choix){return new Promise(res=>{occupe++;D.hidden=false;$('#jeu').classList.add('cause');Dn.textContent=q.n;Dn.hidden=!q.n;Dp.textContent='';$('#choix').innerHTML='';$('#suite').hidden=true;sel=0;
-  dial={txt,i:0,q,choix,fin:v=>{D.hidden=true;$('#jeu').classList.remove('cause');dial=null;occupe--;res(v)}}})}
+  dial={txt,i:0,q,choix,voix:q.ton?VOIX.decoupe(txt):[],fin:v=>{D.hidden=true;$('#jeu').classList.remove('cause');dial=null;occupe--;res(v)}}})}
 let tD=0;
-function majDial(dt){if(!dial||dial.i>=dial.txt.length)return;tD+=dt;while(tD>.026&&dial.i<dial.txt.length){tD-=.026;const c=dial.txt[dial.i++];if(dial.i%3===1&&/\p{L}/u.test(c))bip(freq((dial.q.ton||64)+(c.codePointAt(0)%7)),0,.06,'triangle',.05)}
+function majDial(dt){if(!dial||dial.i>=dial.txt.length)return;tD+=dt;while(tD>.026&&dial.i<dial.txt.length){tD-=.026;const k=dial.i++;if(dial.q.ton){const s=dial.voix.find(s=>s.i===k);if(s)voix(s,dial.q.ton)}else if(k%4===0)bip(620,0,.03,'sine',.03)}
   Dp.textContent=dial.txt.slice(0,dial.i);if(dial.i>=dial.txt.length)finTexte()}
 function finTexte(){Dp.textContent=dial.txt;if(dial.choix){$('#choix').innerHTML=dial.choix.map((c,i)=>`<button data-i="${i}" class="${i?'':'on'}">${esc(c)}</button>`).join('')}else $('#suite').hidden=false}
 function avanceDial(i){if(!dial)return;if(dial.i<dial.txt.length){dial.i=dial.txt.length;finTexte();return}if(dial.choix){if(i===undefined)return;son('clic');dial.fin(i)}else{son('clic');dial.fin()}}
@@ -1172,7 +1190,7 @@ function nettoie(d){
    am:dico(d.am,gens,v=>num(v,0,10)),don:dico(d.don,objet,un),vu:dico(d.vu,objet,un),hist:dico(d.hist,k=>HISTOIRES.SCENES.some(q=>q.id===k),un),
    chap:dico(d.chap,gens,v=>ent(v,0,3)),chj:dico(d.chj,gens,v=>ent(v,0,1e5)),cad:dico(d.cad,gens,un),
    dem:dico(d.dem,(k,v)=>gens(k)&&v&&(['@poisson','@insecte','@fleur'].includes(v.k)||objet(v.k)),v=>({k:v.k,n:ent(v.n,1,9),g:ent(v.g,0,2000),ok:v.ok?1:0})),
-   bat:d.bat&&typeof d.bat==='object'?{m:ent(d.bat.m,0,2),c:col(d.bat.c,'#f2604c'),...mouillage(0)}:null,com:d.com&&typeof d.com==='object'?{t:ent(d.com.t,0,2),niv:ent(d.com.niv,1,3),ven:ent(d.com.ven,0,1e9),et:ent(d.com.et,0,1e9),rec:ent(d.com.rec,0,1e9)}:null,iles,z:0,lj:ent(d.lj,0,1e5,d.jour),qu:ent(d.qu,0,9),qd:d.qd?1:0,hq:d.hq?1:0,appat:ent(d.appat,0,999),gsp:d.gsp?1:0,croix:d.croix&&typeof d.croix==='object'?{x:num(d.croix.x,-40,40,3),z:num(d.croix.z,-40,40,15)}:null,rec:dico(d.rec,objet,v=>ent(v,1,999)),vz:dico(d.vz,k=>/^[123]$/.test(k),un),maison:ent(d.maison,0,3),but:ent(d.but,0,BUTS.length),st:dico(d.st,k=>/^[a-z]{2,12}$/.test(k),v=>ent(v,0,1e9)),meteo:d.meteo?1:0,son:d.son===0?0:1,vm:ent(d.vm,0,2,2),va:ent(d.va,0,2,2),nt:ent(d.nt,0,1e9),
+   bat:d.bat&&typeof d.bat==='object'?{m:ent(d.bat.m,0,2),c:col(d.bat.c,'#f2604c'),...mouillage(0)}:null,com:d.com&&typeof d.com==='object'?{t:ent(d.com.t,0,2),niv:ent(d.com.niv,1,3),ven:ent(d.com.ven,0,1e9),et:ent(d.com.et,0,1e9),rec:ent(d.com.rec,0,1e9)}:null,iles,z:0,lj:ent(d.lj,0,1e5,d.jour),qu:ent(d.qu,0,9),qd:d.qd?1:0,hq:d.hq?1:0,appat:ent(d.appat,0,999),gsp:d.gsp?1:0,croix:d.croix&&typeof d.croix==='object'?{x:num(d.croix.x,-40,40,3),z:num(d.croix.z,-40,40,15)}:null,rec:dico(d.rec,objet,v=>ent(v,1,999)),vz:dico(d.vz,k=>/^[123]$/.test(k),un),maison:ent(d.maison,0,3),but:ent(d.but,0,BUTS.length),st:dico(d.st,k=>/^[a-z]{2,12}$/.test(k),v=>ent(v,0,1e9)),meteo:d.meteo?1:0,son:d.son===0?0:1,vm:ent(d.vm,0,2,2),va:ent(d.va,0,2,2),vv:ent(d.vv,0,2,2),nt:ent(d.nt,0,1e9),
    shop:(Array.isArray(d.shop)?d.shop:[]).filter(k=>MEUBLES.includes(k)).slice(0,6),vis:dico(d.vis,(k,v)=>k.length<=12&&k!=='__proto__'&&typeof v==='string',v=>v.slice(0,20)),
    px:num(d.px,-400,400,-12.8),pz:num(d.pz,-58,58,19),int:!!d.int};
   if(!s.shop.length)s.shop=MEUBLES.slice(0,6);
@@ -1189,7 +1207,7 @@ async function actionCode(b){const z=$('#leCode'),dis=t=>{const m=$('#msgCode');
   fermer();await fondu(()=>{try{const v=localStorage.getItem(CLE);if(v)localStorage.setItem(CLE+'-avant',v)}catch(e){}
     S=d;migre();enJeu=false;interieur=false;monterIle();jouer(false);cx=J.x+99});note('Bon retour, '+S.nom+' !')}
 async function visiter(d){if(zone||nav){note('Rentre d\'abord sur l\'île principale avec Gaspard.');return}garde();const p={x:J.x,z:J.z,i:interieur};
-  await fondu(()=>{maPartie=S;maPartie.retour=p;d.son=S.son;d.vm=S.vm;d.va=S.va;S=d;visite=true;interieur=false;prendreOutil(0);monterIle();
+  await fondu(()=>{maPartie=S;maPartie.retour=p;d.son=S.son;d.vm=S.vm;d.va=S.va;d.vv=S.vv;S=d;visite=true;interieur=false;prendreOutil(0);monterIle();
     const M=LIEUX.maison;hote={id:'hote',n:S.nom,ton:66,fixe:true,x:M.x+1.7,z:M.z+3.4,a:0,va:0,t0:9,g:persoDe(S)};monde.add(hote.g);tous.push(hote);J.x=M.x-.2;J.z=M.z+4.3;J.a=PI;$('#jeu').classList.add('visite');majHud()});annonceIle('Chez '+S.nom,'En visite');
   await dire(hote,'Coucou '+maPartie.nom+' ! Bienvenue sur mon île ! Promène-toi, et entre chez moi si tu veux.')}
 async function parlerHote(){occupe++;cause=true;try{
@@ -1229,7 +1247,7 @@ function dessine(){
     const Zn=(T,n)=>ZONES.map((Z,i)=>G(n+', '+Z.n,T.map(p=>p[0]).filter(k=>I[k].ile===i))).join('');h=Zn(PO,'Poissons')+Zn(IN,'Insectes')+G('Fossiles',FO.map(p=>p[0]))}
   if(quoi==='histoires')h=pageHistoires();
   if(quoi==='carte'){const px=(x,z)=>`left:${(x/TAILLE+.5)*100}%;top:${(z/TAILLE+.5)*100}%`,m=interieur?LIEUX.maison:J;h=`<div id="carte">${Object.values(LIEUX).filter(l=>(l.ile||0)===zone&&!l.tour).map(l=>`<span style="${px(l.x,l.z+(l.m||0))}">${l.n}</span>`).join('')}${zone?"":`<span style="${px(ETABLI.x+2,ETABLI.z+1)}">Établi</span>`}<span style="${px(ZONES[zone].q.x,ZONES[zone].q.z1)}">Ponton</span>${conv&&conv.s?`<span class="disc" style="${px(conv.x,conv.z-4)}">Discussion</span>`:""}<span class="moi" style="${px(m.x,m.z+4)}">Toi</span></div>`}
-  if(quoi==='menu')h=`<p style="margin-top:0"><button data-a="son" class="go">${S.son?'Couper le son':'Remettre le son'}</button> <button data-a="vm">Musique : ${NIVEAUX[volume('vm')]}</button> <button data-a="va">Ambiance : ${NIVEAUX[volume('va')]}</button> <button data-a="code">Code d'île et visites</button> <button data-a="hist">${S.hq?'Afficher':'Masquer'} l'histoire</button> <button data-a="titre">Écran titre</button></p><h3>Commandes</h3><p>Se déplacer : flèches ou ZQSD. Courir : Maj.<br>Agir, parler, utiliser l'outil : Espace.<br>Choisir un outil : touches 1 à 6. Sac : B. Garde-robe : T. Histoires : H. Carte : M.<br>Ouvrir le menu : Y ou Échap, puis flèches et Entrée.<br>Sur téléphone : manette à gauche, bouton Action à droite.</p><h3>Manette : ${pad.bloque?'bloquée par cette page':pad.la?'connectée':'aucune détectée'}</h3><p>${pad.la?'':'Branche-la, clique dans le jeu, puis appuie sur un de ses boutons.<br>'}Stick gauche ou croix : se déplacer. Stick à fond ou RT : courir.<br>A : agir, parler, valider. B : retour, fermer.<br>LB et RB : changer d'outil. LT : prendre l'outil proposé.<br>X : sac. Y ou Menu : le menu. View : carte.<br>Dans les menus : stick ou croix pour choisir, stick droit pour défiler.</p><h3>Bon à savoir</h3><p>Une journée dure environ douze minutes, une saison quatre jours. Dors dans ton lit pour passer au lendemain. La partie est enregistrée toute seule dans ce navigateur.</p><p>Musique et ambiance de l'île créées avec Eleven Music et ElevenLabs (elevenlabs.io).</p><h3>Amitiés</h3>${GENS.map(v=>`<div class="li"><span><b>${v.n}</b>${S.am[v.id]===undefined?'Pas encore rencontré':`Amitié ${floor(S.am[v.id])} sur 10`}</span></div>`).join('')}`;
+  if(quoi==='menu')h=`<p style="margin-top:0"><button data-a="son" class="go">${S.son?'Couper le son':'Remettre le son'}</button> <button data-a="vm">Musique : ${NIVEAUX[volume('vm')]}</button> <button data-a="va">Ambiance : ${NIVEAUX[volume('va')]}</button> <button data-a="vv">Voix : ${NIVEAUX[volume('vv')]}</button> <button data-a="testson">Tester le son</button> <button data-a="code">Code d'île et visites</button> <button data-a="hist">${S.hq?'Afficher':'Masquer'} l'histoire</button> <button data-a="titre">Écran titre</button></p><h3>Commandes</h3><p>Se déplacer : flèches ou ZQSD. Courir : Maj.<br>Agir, parler, utiliser l'outil : Espace.<br>Choisir un outil : touches 1 à 6. Sac : B. Garde-robe : T. Histoires : H. Carte : M.<br>Ouvrir le menu : Y ou Échap, puis flèches et Entrée.<br>Sur téléphone : manette à gauche, bouton Action à droite.</p><h3>Manette : ${pad.bloque?'bloquée par cette page':pad.la?'connectée':'aucune détectée'}</h3><p>${pad.la?'':'Branche-la, clique dans le jeu, puis appuie sur un de ses boutons.<br>'}Stick gauche ou croix : se déplacer. Stick à fond ou RT : courir.<br>A : agir, parler, valider. B : retour, fermer.<br>LB et RB : changer d'outil. LT : prendre l'outil proposé.<br>X : sac. Y ou Menu : le menu. View : carte.<br>Dans les menus : stick ou croix pour choisir, stick droit pour défiler.</p><h3>Bon à savoir</h3><p>Une journée dure environ douze minutes, une saison quatre jours. Dors dans ton lit pour passer au lendemain. La partie est enregistrée toute seule dans ce navigateur.</p><p>Musique et ambiance de l'île créées avec Eleven Music et ElevenLabs (elevenlabs.io).</p><h3>Amitiés</h3>${GENS.map(v=>`<div class="li"><span><b>${v.n}</b>${S.am[v.id]===undefined?'Pas encore rencontré':`Amitié ${floor(S.am[v.id])} sur 10`}</span></div>`).join('')}`;
   corps.innerHTML=h;
   if(quoi==='createur'){const v=fileMines.length;fileMines=[...corps.querySelectorAll('[data-mine]')].filter(e=>{const [k,x]=e.dataset.mine.split(':'),t={...tenueDe(S),[k]:x};if(k==='coif'&&PERSONNAGE.CACHE.includes(t.chap))t.chap='aucun';const u=mines.get(memeTete(S,t)+(e.dataset.pres?'p':''));if(u)e.src=u;return!u});if(!v)requestAnimationFrame(dessineMines)}
   if(quoi==='code'&&enJeu)codeIle().then(c=>{const z=$('#monCode');if(z)z.value=c});
@@ -1254,7 +1272,8 @@ corps.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)retu
   if(b.dataset.tp){const [k,i]=b.dataset.tp.split(':');if(quoi==='createur'&&k==='coif'&&PERSONNAGE.CACHE.includes(tenueDe(S).chap))S.tenue={...tenueDe(S),chap:'aucun'};porter(k,i);return dessine()}
   if(b.dataset.achat){const k=b.dataset.achat;if(S.arg>=I[k].achat){paye(-I[k].achat);ajoute(k);son('perles');note(I[k].n+' : dans ton sac !')}return dessine()}
   if(b.dataset.craft){const [k,r]=RECETTES.find(r=>r[0]===b.dataset.craft);if(Object.entries(r).every(([m,n])=>nb(m)>=n)){for(const m in r)ote(m,r[m]);ajoute(k,I[k].lot||1);son('gagne');note('Fabriqué : '+I[k].n);stat('craft')}return dessine()}
-  if(b.dataset.a==='vm'||b.dataset.a==='va'){S[b.dataset.a]=(volume(b.dataset.a)+2)%3;if(b.dataset.a==='vm')coupeArrivee();majAudio();dessine();return garde()}
+  if(b.dataset.a==='testson'){demarreSon();setTimeout(()=>{const m=!S.son?'Le son est coupé dans les options du jeu.':AC&&AC.state==='running'?'Le jeu envoie bien du son. Si tu n\'entends rien, monte le volume de l\'appareil.':'Le son est bloqué par l\'appareil. Touche encore une fois ce bouton.';note(m);son('gagne');setTimeout(()=>babille('Coucou, tu m\'entends ?',70),550)},400);return}
+  if(['vm','va','vv'].includes(b.dataset.a)){if(b.dataset.a==='vv')setTimeout(()=>babille('Comme ça ?',66),60);S[b.dataset.a]=(volume(b.dataset.a)+2)%3;if(b.dataset.a==='vm')coupeArrivee();majAudio();dessine();return garde()}
   if(b.dataset.a==='son'){S.son=S.son?0:1;if(!S.son)coupeArrivee();dessine();garde()}
   if(b.dataset.a==='hist'){S.hq=S.hq?0:1;dessine();majHud()}
   if(b.dataset.a==='titre'){garde();location.reload()}});
@@ -1500,7 +1519,7 @@ function majConv(dt){
   if(c.marche>0){c.marche-=dt;B.hidden=true;const p=[[c.a,-1],[c.b,1]];if(c.marche<=0)for(const [v,e] of p){v.x=c.x+e;v.z=c.z}else if(p.every(([v,e])=>hypot(v.x-c.x-e,v.z-c.z)<.2))c.marche=0;return}
   if(c.s){if(d<20)bulle(c.x,c.z,'','Une histoire…',true);else B.hidden=true;return}
   if(d>12){B.hidden=true;c.q=null;return}
-  c.t-=dt;if(c.t<=0){if(++c.i>=c.l.length)return finConv();const [v,t]=c.l[c.i];c.q=v;c.t=1.7+t.length*.055;for(let i=0;i<min(6,t.length/7);i++)bip(freq((v.ton||64)+floor(rnd(6))),i*.08,.06,'triangle',.03)}
+  c.t-=dt;if(c.t<=0){if(++c.i>=c.l.length)return finConv();const [v,t]=c.l[c.i];c.q=v;c.t=1.7+t.length*.055;babille(t,v.ton||64,clamp(1-d/13,.12,.7),22)}
   if(c.q)bulle(c.q.x,c.q.z,c.q.n,c.l[c.i][1])}
 async function ecouter(c){occupe++;cause=true;scn={x:c.x,z:c.z+.3};
   try{const m=J.x<c.x?-1:1,p=[m,-m].map(e=>({x:c.x+e*2.5,z:c.z+.6})).find(p=>!eauEn(p.x,p.z)&&!gene(p.x,p.z,.3)),x=J.x,z=J.z;
@@ -1602,7 +1621,7 @@ async function grandeArrivee(){
       const k=min(1,d/.95);b.z=lerp(dep,fin,1-(1-k)**1.7);J.x=g.x=bx;J.z=b.z+.3;g.z=b.z-1;barque.rotation.z=sin(uT.value*1.7)*.035;vol.z=d<.44?b.z-9:d<.76?6:q.z0-3;vol.x=d<.44||d>=.76?bx-1:-4;vol.y=d>=.44&&d<.76?7:4.2;S.min=400+80*d;
       await wait(16)}
     if(cine.stop){coupeArrivee();cacheCarton();noir(1);await wait(380)}
-    $('#passer').hidden=true;corpsB.remove('film');S.min=480;vol={x:q.x-4,y:5.2,z:q.z0-6};embarque=null;placerMarin();g.a=g.va=0;J.x=q.x;J.z=q.z0+5.4;J.a=PI;son('plouf');
+    $('#passer').hidden=true;corpsB.remove('film');S.min=480;vol={x:q.x-4,y:5.2,z:q.z0-6};embarque=null;placerMarin();g.a=g.va=0;J.x=q.x;J.z=q.z0+5.4;J.a=PI;son('plouf');setTimeout(()=>babille('Ohé ! Ohé !',76,.7),500);setTimeout(()=>babille('Par ici !',52,.7),1150);
     filme(e=>[mel([q.x+5.6,2.6,q.z0+11],[q.x+4.6,2.2,q.z0+6.6],ease(e)),mel([q.x+.2,1.05,q.z0+3.5],[q.x,1.05,q.z0+1.3],ease(e)),q.z0+2],2400);
     if(cine.stop){await wait(120);noir(0)}
     marche={x:q.x,z:q.z0+1.5};for(let n=0;marche&&n<200;n++)await wait(16);marche=null;J.a=PI;
@@ -1721,7 +1740,7 @@ $('#grosA button').addEventListener('pointerdown',e=>{e.preventDefault();agir()}
 {const m=$('#manche'),i=m.firstElementChild;let id=null;const mv=e=>{if(e.pointerId!==id)return;const r=m.getBoundingClientRect();let x=(e.clientX-r.left-62)/50,y=(e.clientY-r.top-62)/50;const q=hypot(x,y);if(q>1){x/=q;y/=q}st.x=x;st.y=y;i.style.transform=`translate(${x*38}px,${y*38}px)`};
  m.addEventListener('pointerdown',e=>{id=e.pointerId;m.setPointerCapture(id);mv(e)});m.addEventListener('pointermove',mv);const fin=()=>{id=null;st.x=st.y=0;i.style.transform=''};m.addEventListener('pointerup',fin);m.addEventListener('pointercancel',fin)}
 const tactile=()=>document.body.classList.add('tactile');if(matchMedia('(pointer:coarse)').matches)tactile();addEventListener('touchstart',tactile,{once:true,passive:true});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)garde()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){garde();if(muet)muet.pause()}else reveilleSon()});
 
 /* ───────── Écran titre ───────── */
 /* au premier lancement, un personnage tiré au hasard : on choisit le sien en arrivant */
@@ -1749,7 +1768,7 @@ try{
   $('#etat').textContent=partie?`${S.nom}, l'île t'attend : jour ${S.jour}.`:'Choisis ton prénom. Tu feras ton portrait en arrivant.';$('#continuer').hidden=!partie;$('#nouveau').disabled=$('#aCode').disabled=false;if(partie){$('#nouveau').classList.remove('go');$('#nouveau').textContent='Nouvelle partie'}
   requestAnimationFrame(boucle);
 }catch(e){$('#etat').textContent='Le jeu n\'a pas pu démarrer. Recharge la page.';console.error(e)}
-window.ileMimosa={ouvre,creerPerso,portrait,passer,PERSONNAGE,COIFFES,FAMILLES,habiller,get cine(){return cine},get air(){return air},pistes,canaux,get AC(){return AC},allerZone,voyager,ZONES,haut,parts,faveur,poissonsIci,ouverte,passeTemps,get zone(){return zone},get combat(){return peche},get service(){return service},get nav(){return nav},touristes,paye,embarquer,voirBateau,produitsDe,set doigt(v){doigt=v},I,codeIle,lireCode,get visite(){return visite},get idee(){return idee},lancerConv,finConv,migre,chapitre,get conv(){return conv},LIEUX,cote,gene,get S(){return S},J,T,faune,ombres,tous,agir,avance,prendreOutil,panneau,fermer,brandir,nouveauJour,rendu:()=>R.render(scene,cam),get etat(){return{occupe,interieur,peche,but:but&&but[0],dial:dial&&dial.txt,appels:R.info.render.calls,tri:R.info.render.triangles}}};
+window.ileMimosa={voix,babille,reveilleSon,get muet(){return muet},ouvre,creerPerso,portrait,passer,PERSONNAGE,COIFFES,FAMILLES,habiller,get cine(){return cine},get air(){return air},pistes,canaux,get AC(){return AC},allerZone,voyager,ZONES,haut,parts,faveur,poissonsIci,ouverte,passeTemps,get zone(){return zone},get combat(){return peche},get service(){return service},get nav(){return nav},touristes,paye,embarquer,voirBateau,produitsDe,set doigt(v){doigt=v},I,codeIle,lireCode,get visite(){return visite},get idee(){return idee},lancerConv,finConv,migre,chapitre,get conv(){return conv},LIEUX,cote,gene,get S(){return S},J,T,faune,ombres,tous,agir,avance,prendreOutil,panneau,fermer,brandir,nouveauJour,rendu:()=>R.render(scene,cam),get etat(){return{occupe,interieur,peche,but:but&&but[0],dial:dial&&dial.txt,appels:R.info.render.calls,tri:R.info.render.triangles}}};
 }
 </script>
 </body>
