@@ -7,6 +7,8 @@ Jeu de vie en 3D dans le navigateur, en français, avec un univers original. On 
 - `histoires.js` : chapitres, scènes entre voisins, bavardages de l'île principale.
 - `archipel.js` : les trois îlots, leurs habitants, la quête, les rêves, les vacanciers.
 
+- `audio/` : musiques et ambiances par île, listées dans `PISTES`. Il manque celles de Braise, Givre et Canopée. ElevenLabs doit rester cité (menu et README).
+
 ## Repères dans index.html
 - Les objets 3D sont des listes de formes : `[forme, couleur, x, y, z, lx, ly, lz, rx, ry, rz, motif]`, fusionnées par `geo()`.
 - `zone` : 0 île principale, 1 Braise, 2 Givre, 3 Canopée. `S.arbres`, `S.fleurs`… sont ceux de la zone courante, le reste est dans `S.iles`.
