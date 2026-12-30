@@ -11,6 +11,7 @@ Jeu de vie en 3D dans le navigateur, en français, avec un univers original. On 
 - `histoires.js` : chapitres, scènes entre voisins, bavardages de l'île principale.
 - `personnage.js` : peaux, yeux, nez, bouches, barbes, coiffures et voiles du joueur. Pour ajouter une coiffure : une ligne dans `COIFFURES` avec sa famille.
 - `arrivee.js` : musiques d'arrivée calculées, une par île (`THEMES`, notes MIDI et temps). Aucun crédit ElevenLabs.
+- `vehicules.js` : véhicules (formes, prix, vitesse) et cadeaux à code. Dépôt public : n'écrire que l'empreinte d'un code (`GARAGE.empreinte('CODE')`), jamais le code, ni ici, ni dans un commit.
 - `voix.js` : petites voix des habitants (syllabes françaises, formants), hauteur selon `ton`.
 - `archipel.js` : les trois îlots, leurs habitants, la quête, les rêves, les vacanciers.
 
@@ -26,6 +27,8 @@ Jeu de vie en 3D dans le navigateur, en français, avec un univers original. On 
 - `grandeArrivee()` : traversée, portrait et fête d'une nouvelle partie. `filme(f, ms)` pilote la caméra, `annonceIle()` affiche le nom d'une île avec sa musique, `creerPerso()` ouvre la création du personnage.
 - Les traits du visage sont dans `S.tenue` (`yx`, `cY`, `sc`, `nz`, `bc`, `bb`), valeurs par défaut dans `tenueDe()`, contrôle dans `nettoie()` par `TRAITS`.
 
+- Île principale : rayon `RIVE(a)`, grande route `ROUTE(a)` tout autour avec deux ponts, garage de Boulon au sud. `TAILLE` couvre toutes les zones.
+- Véhicules : `monter()`, `descendre()`, `rouler()`, `poseVeh()` ; bouton `#bVeh`, touche V, B à la manette. Toute action fait descendre. État dans `S.veh`, codes reçus dans `S.codes`.
 - Pad tactile flottant : `#manche` se place sous le doigt (60 % gauche de l'écran, sur `#vue`) et le suit ; il remplit `st`.
 - Son sur iPad : `sessionSon()` contourne le mode silencieux, `reveilleSon()` relance le son à chaque geste (`touchend`, `click`). Ne pas démarrer le son hors d'un geste.
 

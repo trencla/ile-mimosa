@@ -102,4 +102,4 @@ const PEAUX=[['#ffe6d6','porcelaine'],['#ffdcc0','très claire'],['#f5c39a','cla
 const TEINTS=[['#2a2028','noir'],['#46291a','brun foncé'],['#6b3f22','brun'],['#91603a','châtain'],['#c9782e','roux'],['#a8432a','auburn'],['#f0c255','blond'],['#f6e0a8','blond clair'],['#a3a6ab','gris'],['#fff8ea','blanc'],['#e0569a','rose'],['#4c7bd0','bleu'],['#35ad9c','turquoise'],['#8a5ac0','violet'],['#c8322c','rouge']];
 /* apparence au hasard : chaque trait est tiré seul, tout se mélange */
 const hasard=libres=>{const p=L=>L[Math.floor(Math.random()*L.length)],k=o=>p(Object.keys(o));return{peau:p(PEAUX)[0],ch:p(TEINTS.slice(0,Math.random()<.85?9:15))[0],t:{coif:p(libres),yx:k(YEUX),cY:p(IRIS)[0],sc:p(['fins','epais','arques','droits']),nz:k(NEZ),bc:k(BOUCHES),bb:Math.random()<.2?p(['naissante','courte','pleine','bouc','moustache']):'aucune',mM:Math.random()<.2?p(Object.keys(DETAILS)):'aucun'}}};
-return{COIFFURES,COUVRE,CACHE,YEUX,IRIS,SOURCILS,NEZ,BOUCHES,BARBES,DETAILS,PEAUX,TEINTS,visage,tete,base,meche,hasard,mel}})();
+return{brin,COIFFURES,COUVRE,CACHE,YEUX,IRIS,SOURCILS,NEZ,BOUCHES,BARBES,DETAILS,PEAUX,TEINTS,visage,tete,base,meche,hasard,mel}})();

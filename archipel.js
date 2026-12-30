@@ -30,6 +30,7 @@ VOISINS:[
 
 MARIN:{id:'gasp',n:'Gaspard',t:'morse',c:'#9a7058',h:'#28477a',ton:45,fixe:true,q:null},
 
+GARAGISTE:{id:'boulon',n:'Boulon',t:'castor',c:'#8a5236',h:'#28477a',ton:50,fixe:true,q:[['s','#4a2f22',0,.36,-.58,.46,.1,.72,-.35]]},
 COIFFEUSE:{id:'frise',n:'Frisette',t:'caniche',c:'#f6cfdc',h:'#8a5ac0',ton:75,fixe:true,q:[['s','#ffffff',0,.62,-.4,.26,.26,.26]]},
 
 /* vacanciers de passage */
@@ -38,6 +39,10 @@ VACANCES:["On est en vacances ! J'ai déjà oublié quel jour on est, et c'est d
 MERCI:["Mmh, exactement ce que je voulais !","Merci ! Je le dirai à tout le monde.","Quel service ! Et quel parfum !","Je reviendrai. Peut-être même tout à l'heure.","C'est encore plus joli de près !"],
 DECU:["Oh… Ce n'est pas ce que j'avais demandé. Mais bon, va pour ça.","Ah. Bon. On va dire que c'est une surprise."],
 CHAPITRES:{
+ boulon:[
+  ['Le premier tour de roue',["Chez moi, tout le monde construit des barrages. Mon père, ma mère, mes onze frères. Très beaux barrages.","Moi, un jour, j'ai trouvé une roue dans la rivière. Une seule. Je l'ai regardée tourner jusqu'au soir. J'ai su que je ne ferais jamais de barrage."]],
+  ['La grande route',["La route qui fait le tour de l'île, c'est moi. Six mois de pelle. Barnabé m'apportait des sandwichs et des critiques.","Il disait : « Une route qui revient au point de départ, à quoi ça sert ? » Je lui ai répondu : « Justement. À rentrer chez soi. »"]],
+  ['Onze frères',["Mes frères sont venus dimanche. Les onze. J'avais préparé onze vélos, tous de la même taille. Erreur de débutant.","Ils ont fait le tour de l'île en criant, {moi}. Le soir, mon père a touché le guidon et il a dit : « C'est du bon travail. » C'est aussi long à construire qu'un barrage, une phrase comme ça."]]],
  frise:[
   ['Ciseaux d\'or',["Assieds-toi, assieds-toi ! Frisette, coiffeuse, coloriste et bavarde diplômée.","J'ai coiffé trois générations de moutons. Quand on sait faire un mouton, mon trésor, on sait tout faire."]],
   ['La mèche ratée',["Mon premier client, je lui ai fait un trou. Là, sur le côté. J'avais huit ans, c'était mon père.","Il l'a gardé un mois. Il disait à tout le monde : « C'est ma fille qui m'a coiffé. » Avec le trou bien en avant."]],
