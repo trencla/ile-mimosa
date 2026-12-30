@@ -942,6 +942,9 @@ function majDial(dt){if(!dial||dial.i>=dial.txt.length)return;tD+=dt;while(tD>.0
 function finTexte(){Dp.textContent=dial.txt;if(dial.choix){$('#choix').innerHTML=dial.choix.map((c,i)=>`<button data-i="${i}" class="${i?'':'on'}">${esc(c)}</button>`).join('')}else $('#suite').hidden=false}
 function avanceDial(i){if(!dial)return;if(dial.i<dial.txt.length){dial.i=dial.txt.length;finTexte();return}if(dial.choix){if(i===undefined)return;son('clic');dial.fin(i)}else{son('clic');dial.fin()}}
 D.addEventListener('click',e=>{const b=e.target.closest('[data-i]');avanceDial(b?+b.dataset.i:undefined)});
+/* toucher hors du cadre fait aussi avancer le texte, sans jamais choisir une réponse à la place du joueur */
+{let d0=null,x=0,y=0,id=null;addEventListener('pointerdown',e=>{if(d0&&e.pointerId!==id)return;d0=dial&&!finPan&&!e.target.closest('#dial,#pan,button')?dial:null;x=e.clientX;y=e.clientY;id=e.pointerId});
+ addEventListener('pointerup',e=>{if(e.pointerId!==id)return;const d=d0;d0=null;if(d&&d===dial&&hypot(e.clientX-x,e.clientY-y)<24)avanceDial()});addEventListener('pointercancel',()=>d0=null)}
 function choisir(d){if(!dial||!dial.choix||dial.i<dial.txt.length)return;const b=[...$('#choix').children];sel=(sel+d+b.length)%b.length;b.forEach((e,i)=>e.classList.toggle('on',i===sel))}
 function note(t){const d=document.createElement('div');d.textContent=t;$('#note').append(d);setTimeout(()=>d.remove(),2600);while($('#note').children.length>4)$('#note').firstChild.remove()}
 const MOI={get n(){return(visite?maPartie:S).nom},ton:67};
