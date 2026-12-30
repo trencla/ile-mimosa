@@ -6,6 +6,10 @@ Jeu de vie en 3D dans le navigateur, en français, avec un univers original. On 
 - Décider seul des étapes courantes : réglages, corrections, tests, envoi sur `main` une fois vérifié, mise à jour de la page Claude. Prévenir après coup, en bref.
 - Demander seulement avant de dépenser (crédits ElevenLabs, argent), de créer un compte, d'effacer une partie ou de rendre quelque chose public.
 
+## Mise en ligne
+- Site : https://ile-mimosa.pages.dev (Cloudflare Pages, projet `ile-mimosa`), mis à jour tout seul à chaque envoi sur `main`, sans construction. Vérifier l'adresse après l'envoi.
+- La page Claude reste une copie à mettre à jour aussi, sans les îles en ligne. GitHub Pages n'a jamais démarré, ne plus s'en occuper.
+
 ## Fichiers
 - `index.html` : tout le jeu (styles, page, moteur). Three.js r128 vient de cdnjs, sans étape de construction.
 - `histoires.js` : chapitres, scènes entre voisins, bavardages de l'île principale.
