@@ -28,6 +28,7 @@ Jeu de vie en 3D dans le navigateur, en français, avec un univers original. On 
 - Les traits du visage sont dans `S.tenue` (`yx`, `cY`, `sc`, `nz`, `bc`, `bb`), valeurs par défaut dans `tenueDe()`, contrôle dans `nettoie()` par `TRAITS`.
 
 - Île principale : rayon `RIVE(a)`, grande route `ROUTE(a)` tout autour avec deux ponts, garage de Boulon au sud. `TAILLE` couvre toutes les zones.
+- Mini-carte : `majMini()` et `dessineMini()` (à l'arrêt, réglage `S.mc`), lieux dans `reperes()`. `guider(cle)` trace le chemin de lumière avec `trajet()`.
 - Véhicules : `monter()`, `descendre()`, `rouler()`, `poseVeh()` ; bouton `#bVeh`, touche V, B à la manette. Toute action fait descendre. État dans `S.veh`, codes reçus dans `S.codes`.
 - Pad tactile flottant : `#manche` se place sous le doigt (60 % gauche de l'écran, sur `#vue`) et le suit ; il remplit `st`.
 - Son sur iPad : `sessionSon()` contourne le mode silencieux, `reveilleSon()` relance le son à chaque geste (`touchend`, `click`). Ne pas démarrer le son hors d'un geste.
