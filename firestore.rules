@@ -1,0 +1,35 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    // Une île par code court. On la lit si on connaît le code, sans jamais pouvoir lister les autres.
+    match /iles/{code} {
+      function moi() { return request.auth != null; }
+      function proprio() {
+        return moi() && (resource.data.p == request.auth.uid
+          || exists(/databases/$(db)/documents/iles/$(code)/prive/$(request.auth.uid)));
+      }
+      function valide() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['p', 'nom', 'ile', 'jour', 'app', 'maj']) && d.keys().hasAll(['p', 'nom', 'ile', 'maj'])
+          && d.nom is string && d.nom.size() <= 12
+          && d.ile is string && d.ile.size() > 20 && d.ile.size() < 300000
+          && d.get('jour', 1) is int && d.get('app', '') is string && d.get('app', '').size() <= 24
+          && d.maj == request.time;
+      }
+      allow get: if moi();
+      allow list: if false;
+      allow create: if moi() && code.matches('^[A-Z]{3}-[A-Z2-9]{4}$') && request.resource.data.p == request.auth.uid && valide();
+      allow update: if proprio() && request.resource.data.p == resource.data.p && valide();
+      allow delete: if proprio();
+
+      // Clé personnelle : écrite une fois, illisible par tous. La connaître donne accès à l'île depuis un autre appareil.
+      match /prive/{id} {
+        allow read, update, delete: if false;
+        allow create: if moi() && request.resource.data.keys().hasOnly(['s'])
+          && request.resource.data.s is string && request.resource.data.s.size() == 16
+          && ((id == 'cle' && getAfter(/databases/$(db)/documents/iles/$(code)).data.p == request.auth.uid)
+            || (id == request.auth.uid && request.resource.data.s == get(/databases/$(db)/documents/iles/$(code)/prive/cle).data.s));
+      }
+    }
+  }
+}

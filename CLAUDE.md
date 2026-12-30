@@ -12,6 +12,8 @@ Jeu de vie en 3D dans le navigateur, en français, avec un univers original. On 
 - `personnage.js` : peaux, yeux, nez, bouches, barbes, coiffures et voiles du joueur. Pour ajouter une coiffure : une ligne dans `COIFFURES` avec sa famille.
 - `arrivee.js` : musiques d'arrivée calculées, une par île (`THEMES`, notes MIDI et temps). Aucun crédit ElevenLabs.
 - `vehicules.js` : véhicules (formes, prix, vitesse) et cadeaux à code. Dépôt public : n'écrire que l'empreinte d'un code (`GARAGE.empreinte('CODE')`), jamais le code, ni ici, ni dans un commit.
+- `enligne.js` : îles en ligne (Firebase, projet `ile-mimosa`, en REST, connexion anonyme). Code court pour visiter, clé personnelle (secrète, jamais dans `S` ni dans l'île partagée) pour retrouver son île ailleurs. Bloqué sur la page Claude.
+- `firestore.rules` : règles de sécurité. L'utilisateur les colle lui-même dans la console Firebase : le prévenir si elles changent.
 - `voix.js` : petites voix des habitants (syllabes françaises, formants), hauteur selon `ton`.
 - `archipel.js` : les trois îlots, leurs habitants, la quête, les rêves, les vacanciers.
 
@@ -28,6 +30,7 @@ Jeu de vie en 3D dans le navigateur, en français, avec un univers original. On 
 - Les traits du visage sont dans `S.tenue` (`yx`, `cY`, `sc`, `nz`, `bc`, `bb`), valeurs par défaut dans `tenueDe()`, contrôle dans `nettoie()` par `TRAITS`.
 
 - Île principale : rayon `RIVE(a)`, grande route `ROUTE(a)` tout autour avec deux ponts, garage de Boulon au sud. `TAILLE` couvre toutes les zones.
+- En ligne : `pageAmis()`, `actionAmi()`, `envoieIle()` (toutes les deux minutes et en quittant), `verifieLigne()` (partie jouée sur un autre appareil).
 - Mini-carte : `majMini()` et `dessineMini()` (à l'arrêt, réglage `S.mc`), lieux dans `reperes()`. `guider(cle)` trace le chemin de lumière avec `trajet()`.
 - Véhicules : `monter()`, `descendre()`, `rouler()`, `poseVeh()` ; bouton `#bVeh`, touche V, B à la manette. Toute action fait descendre. État dans `S.veh`, codes reçus dans `S.codes`.
 - Pad tactile flottant : `#manche` se place sous le doigt (60 % gauche de l'écran, sur `#vue`) et le suit ; il remplit `st`.
@@ -43,6 +46,8 @@ Jeu de vie en 3D dans le navigateur, en français, avec un univers original. On 
 
 ## Tester
 Servir le dossier en local (`python3 -m http.server`) et ouvrir la page. Vérifier l'absence d'erreur dans la console, une ancienne sauvegarde et une taille de tablette.
+
+Pour l'en ligne : émulateurs Firebase (auth 9099, firestore 8080), puis ouvrir `localhost` avec `?emu`.
 
 ## Idées prévues
 - Logiciel Windows (.exe) avec sauvegarde dans un fichier.
