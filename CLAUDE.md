@@ -26,6 +26,7 @@ Jeu de vie en 3D dans le navigateur, en français, avec un univers original. On 
 - `grandeArrivee()` : traversée, portrait et fête d'une nouvelle partie. `filme(f, ms)` pilote la caméra, `annonceIle()` affiche le nom d'une île avec sa musique, `creerPerso()` ouvre la création du personnage.
 - Les traits du visage sont dans `S.tenue` (`yx`, `cY`, `sc`, `nz`, `bc`, `bb`), valeurs par défaut dans `tenueDe()`, contrôle dans `nettoie()` par `TRAITS`.
 
+- Pad tactile flottant : `#manche` se place sous le doigt (60 % gauche de l'écran, sur `#vue`) et le suit ; il remplit `st`.
 - Son sur iPad : `sessionSon()` contourne le mode silencieux, `reveilleSon()` relance le son à chaque geste (`touchend`, `click`). Ne pas démarrer le son hors d'un geste.
 
 ## Règles à respecter

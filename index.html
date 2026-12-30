@@ -66,6 +66,7 @@ kbd.A{background:#2e8540}kbd.B{background:#c9302c}kbd.X{background:#2466b8}kbd.Y
 #note div{background:var(--deep);color:#fff;border-radius:20px;padding:8px 20px;margin-bottom:6px;animation:pop .25s}
 @keyframes pop{from{transform:scale(.7);opacity:0}}
 #manche{left:22px;bottom:84px;width:124px;height:124px;border-radius:50%;background:#ffffff66;display:none;touch-action:none}
+#manche:not(.tenu){opacity:.6}#manche.tenu{background:#ffffff80}
 #manche i{position:absolute;left:37px;top:37px;width:50px;height:50px;border-radius:50%;background:var(--paper)}
 #grosA{right:24px;bottom:100px;display:none}
 #grosA button{width:86px;height:86px;border-radius:50%;background:var(--coral);color:#fff;font:800 19px Grandstander,sans-serif;padding:0}
@@ -1737,8 +1738,17 @@ $('#droite').addEventListener('click',e=>{const q=e.target.closest('[data-p]');i
 $('#agir').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;b.blur();if(!b.classList.contains('plus'))agir();else if(peche){if(peche.e!=='combat')finPeche()}else if(idee)prendreOutil(idee[0])});
 for(const s of ['#agir','#grosA'])$(s).addEventListener('pointerdown',()=>doigt=true);for(const e of ['pointerup','pointercancel','blur'])addEventListener(e,()=>doigt=false);
 $('#grosA button').addEventListener('pointerdown',e=>{e.preventDefault();agir()});
-{const m=$('#manche'),i=m.firstElementChild;let id=null;const mv=e=>{if(e.pointerId!==id)return;const r=m.getBoundingClientRect();let x=(e.clientX-r.left-62)/50,y=(e.clientY-r.top-62)/50;const q=hypot(x,y);if(q>1){x/=q;y/=q}st.x=x;st.y=y;i.style.transform=`translate(${x*38}px,${y*38}px)`};
- m.addEventListener('pointerdown',e=>{id=e.pointerId;m.setPointerCapture(id);mv(e)});m.addEventListener('pointermove',mv);const fin=()=>{id=null;st.x=st.y=0;i.style.transform=''};m.addEventListener('pointerup',fin);m.addEventListener('pointercancel',fin)}
+/* pad flottant : il se place sous le doigt, partout à gauche de l'écran, et le suit s'il s'éloigne */
+{const m=$('#manche'),i=m.firstElementChild,R0=46;let id=null,x0=0,y0=0;
+ const place=()=>{m.style.left=x0-62+'px';m.style.top=y0-62+'px';m.style.bottom='auto'};
+ const mv=e=>{if(e.pointerId!==id)return;let x=e.clientX-x0,y=e.clientY-y0;const q=hypot(x,y);
+   if(q>R0*1.25){const k=1-R0*1.25/q;x0+=x*k;y0+=y*k;x-=x*k;y-=y*k;place()}
+   const n=max(R0,hypot(x,y));st.x=x/n;st.y=y/n;i.style.transform=`translate(${st.x*38}px,${st.y*38}px)`};
+ const fin=e=>{if(id===null||e&&e.pointerId!==undefined&&e.pointerId!==id)return;id=null;st.x=st.y=0;i.style.transform='';m.classList.remove('tenu');m.style.left=m.style.top=m.style.bottom=''};
+ const debut=e=>{if(id!==null||e.pointerType==='mouse'||!enJeu||dial||finPan||cine)return;const surPad=e.currentTarget===m;if(!surPad&&e.clientX>innerWidth*.6)return;
+   e.preventDefault();id=e.pointerId;x0=e.clientX;y0=e.clientY;m.classList.add('tenu');place();mv(e)};
+ for(const z of [m,$('#vue')])z.addEventListener('pointerdown',debut);
+ addEventListener('pointermove',mv);for(const n of['pointerup','pointercancel','blur'])addEventListener(n,fin)}
 const tactile=()=>document.body.classList.add('tactile');if(matchMedia('(pointer:coarse)').matches)tactile();addEventListener('touchstart',tactile,{once:true,passive:true});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){garde();if(muet)muet.pause()}else reveilleSon()});
 
