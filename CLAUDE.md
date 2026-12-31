@@ -32,10 +32,13 @@ Jeu de vie en 3D dans le navigateur, en français, avec un univers original. On 
 
 - `menuPause()` : liste d'options à la Pokémon (Y, Menu ou Échap, bouton Menu au doigt). Une nouvelle page s'ajoute dans `OPTIONS`. `quitte()` ferme une page et revient à la liste, `fermer()` ferme tout.
 - `grandeArrivee()` : traversée, portrait et fête d'une nouvelle partie. `filme(f, ms)` pilote la caméra, `annonceIle()` affiche le nom d'une île avec sa musique, `creerPerso()` ouvre la création du personnage.
-- Les traits du visage sont dans `S.tenue` (`yx`, `cY`, `sc`, `nz`, `bc`, `bb`), valeurs par défaut dans `tenueDe()`, contrôle dans `nettoie()` par `TRAITS`.
+- Les traits du visage sont dans `S.tenue` (`yx`, `cY`, `sc`, `nz`, `bc`, `bb`, `ms`), valeurs par défaut dans `tenueDe()`, contrôle dans `nettoie()` par `TRAITS`.
 
 - Île principale : rayon `RIVE(a)`, grande route `ROUTE(a)` tout autour avec deux ponts, garage de Boulon au sud. `TAILLE` couvre toutes les zones.
 - En ligne : `pageAmis()`, `actionAmi()`, `envoieIle()` (toutes les deux minutes et en quittant), `verifieLigne()` (partie jouée sur un autre appareil).
+- Conseils : liste `CONSEILS` (`q` quand le montrer, `fait` si le joueur sait déjà, `a` bouton), vus dans `S.tuto`. Missions du jour : `MISSIONS`, `S.mj`, comptées sur `S.st`. Page `guide`.
+- Messagerie : `pageMessages()`, `pageConv()`, `releve()` toutes les 40 s ; conversations `convs/{codeA_codeB}/msgs`, annonces `iles/{code}/sonnette`. Cadeau joint `cle*nombre`, pris une fois (`S.cadm`). Texte d'un ami : toujours `esc()`.
+- Herbe : maillage `herbe` qui suit la caméra, permis de pousser dans le canal vert de `texH` (`relief()`), couleurs dans `semer()`.
 - Mini-carte : `majMini()` et `dessineMini()` (à l'arrêt, réglage `S.mc`), lieux dans `reperes()`. `guider(cle)` trace le chemin de lumière avec `trajet()`.
 - Véhicules : `monter()`, `descendre()`, `rouler()`, `poseVeh()` ; bouton `#bVeh`, touche V, B à la manette. Toute action fait descendre. État dans `S.veh`, codes reçus dans `S.codes`.
 - Pad tactile flottant : `#manche` se place sous le doigt (60 % gauche de l'écran, sur `#vue`) et le suit ; il remplit `st`.

@@ -35,6 +35,20 @@ async function lit(code){let r;try{r=await va(B+'/iles/'+code,{headers:{authoriz
 /* retrouver son île ailleurs avec la clé personnelle */
 async function recupere(c){await connexion();const d=await lit(c.code);if(d.p!==E.uid)try{await prouve(c.code,c.s)}catch(e){if(e.k==='PERMISSION_DENIED'||e.k==='NOT_FOUND')throw new Souci('Cette clé n\'est pas la bonne. Vérifie chaque lettre.','cle');if(!['ALREADY_EXISTS','FAILED_PRECONDITION'].includes(e.k))throw e}
   Object.assign(E,{code:c.code,s:c.s,p:d.p,maj:d.maj});range();return d}
-function ami(code,nom,maj){const a=E.amis.find(a=>a.code===code);if(a){if(nom)a.nom=nom;if(maj)a.maj=maj}else E.amis.push({code,nom:nom||code,maj:maj||0});range()}
+function ami(code,nom,maj){delete E.non[code];const a=E.amis.find(a=>a.code===code);if(a){if(nom)a.nom=nom;if(maj)a.maj=maj}else E.amis.push({code,nom:nom||code,maj:maj||0});range()}
 const oublie=code=>{E.amis=E.amis.filter(a=>a.code!==code);range()};
-return{get code(){return E.code||''},get cle(){return E.code?E.code+'-'+E.s.match(/.{4}/g).join('-'):''},get amis(){return E.amis},get maj(){return E.maj||0},get app(){return E.app},lisCode,lisCle,cree,envoie,lit,recupere,ami,oublie}})();
+/* ───── messagerie ───── lus : heure du dernier message lu, par ami */
+E.lus=E.lus&&typeof E.lus==='object'?E.lus:{};E.non=E.non&&typeof E.non==='object'?E.non:{};
+const conv=c=>[E.code,c].sort().join('_'),ts=f=>Date.parse(f&&f.timestampValue)||0,tx=(f,n)=>String(f&&f.stringValue||'').slice(0,n);
+const cloche=(c,nom)=>({update:{name:N+'iles/'+c+'/sonnette/'+E.code,fields:{nom:{stringValue:nom.slice(0,12)}}},updateTransforms:[{fieldPath:'t',setToServerValue:'REQUEST_TIME'}]});
+const sonne=(c,nom)=>ecrit([cloche(c,nom)]);
+const ferme=e=>e.k==='PERMISSION_DENIED'?new Souci('La messagerie n\'est pas encore ouverte.','PERMISSION_DENIED'):e;
+async function ecris(c,nom,txt,cad){const id=tire(20),f={de:{stringValue:E.code},nom:{stringValue:nom.slice(0,12)},txt:{stringValue:txt.slice(0,240)}};if(cad)f.cad={stringValue:cad};
+  try{const r=await ecrit([{update:{name:N+'convs/'+conv(c)+'/msgs/'+id,fields:f},updateTransforms:[{fieldPath:'t',setToServerValue:'REQUEST_TIME'}],currentDocument:{exists:false}},cloche(c,nom)]);return{id,de:E.code,nom,txt,cad:cad||'',t:heure(r)}}catch(e){throw ferme(e)}}
+async function messages(c){let r;try{r=await va(B+'/convs/'+conv(c)+':runQuery',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+await connexion()},body:JSON.stringify({structuredQuery:{from:[{collectionId:'msgs'}],orderBy:[{field:{fieldPath:'t'},direction:'DESCENDING'}],limit:60}})})}catch(e){throw ferme(e)}
+  return r.filter(x=>x.document).map(({document:d})=>({id:d.name.split('/').pop(),de:tx(d.fields.de,8),nom:tx(d.fields.nom,12),txt:tx(d.fields.txt,240),cad:tx(d.fields.cad,20),t:ts(d.fields.t)})).reverse()}
+/* qui m'a écrit ou ajouté, et quand */
+async function sonnettes(){if(!E.code)return[];const r=await va(B+'/iles/'+E.code+'/sonnette?pageSize=60',{headers:{authorization:'Bearer '+await connexion()}});return(r.documents||[]).map(d=>({de:d.name.split('/').pop(),nom:tx(d.fields.nom,12)||'Un ami',t:ts(d.fields.t)})).filter(s=>estCode(s.de)&&!E.non[s.de])}
+const lu=(c,t)=>{if(t>(E.lus[c]||0)){E.lus[c]=t;range()}};
+const refuse=c=>{E.non[c]=1;range()};
+return{ecris,messages,sonnettes,sonne,lu,refuse,vu:c=>E.lus[c]||0,get code(){return E.code||''},get cle(){return E.code?E.code+'-'+E.s.match(/.{4}/g).join('-'):''},get amis(){return E.amis},get maj(){return E.maj||0},get app(){return E.app},lisCode,lisCle,cree,envoie,lit,recupere,ami,oublie}})();

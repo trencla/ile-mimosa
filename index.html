@@ -155,6 +155,18 @@ kbd.A{background:#2e8540}kbd.B{background:#c9302c}kbd.X{background:#2466b8}kbd.Y
 #pan.creer #ferme{display:none}#pan.creer #corps{flex:1;padding-top:14px}
 #pan.creer .pied{justify-content:space-between}#pan.creer .pied button{flex:1 1 auto;background:var(--paper)}#pan.creer .pied button.go{background:var(--sun);flex:2 1 auto}
 .tactile:not(.manette) #bMenu kbd{display:none}#droite #bMenu{background:var(--coral);color:#fff;font:800 20px/28px Grandstander,sans-serif;padding:8px 24px}
+/* conseils */
+#coach{left:calc(16px + var(--sl));top:calc(172px + var(--sh));width:min(330px,42vw);z-index:3}#coach>div{background:var(--paper);border-radius:24px;padding:12px 16px 14px;border:4px solid var(--sun);animation:pop .3s}
+#coach .h{display:flex;align-items:center;gap:10px;font:800 19px/1.1 Grandstander,sans-serif}#coach img{width:46px;height:46px;flex:none}#coach p{margin:6px 0 10px;font-size:15px;line-height:1.35}#coach .b{display:flex;gap:8px;flex-wrap:wrap}#coach button{min-height:40px;padding:6px 14px;font-weight:800;font-size:15px}
+.cause #coach,.cine #coach{visibility:hidden}
+@media(max-width:600px) and (orientation:portrait){#coach{top:calc(130px + var(--sh));width:auto;right:calc(16px + var(--sr))}#coach>div{padding:9px 14px 11px}#coach .h{font-size:17px}#coach img{width:36px;height:36px}#coach p{font-size:14px;margin:4px 0 8px;line-height:1.3}#coach button{min-height:38px;padding:5px 13px}.conseille #mini{display:none}#agir{bottom:calc(216px + var(--sb))}}
+@media(max-height:500px) and (orientation:landscape){#coach{left:50%;transform:translateX(-50%);top:calc(8px + var(--sh));width:min(360px,40vw)}#coach>div{padding:8px 14px 10px}#coach .h{font-size:16px}#coach img{width:34px;height:34px}#coach p{font-size:13.5px;margin:3px 0 7px}#coach button{min-height:34px;padding:4px 12px}}
+.miss{display:flex;align-items:center;gap:12px;background:var(--soft);border-radius:18px;padding:10px 14px;margin-bottom:8px}.miss.ok{background:var(--sun)}.miss b{flex:1}.miss i{font-style:normal;font-weight:800}
+/* messagerie */
+#fil{display:flex;flex-direction:column;gap:8px;min-height:120px;max-height:calc(46vh);overflow-y:auto;touch-action:pan-y;padding:4px 2px 10px}
+#fil div{max-width:82%;border-radius:20px 20px 20px 6px;background:var(--soft);padding:9px 14px;user-select:text;-webkit-user-select:text;overflow-wrap:anywhere}#fil .moi{align-self:flex-end;background:var(--sun);border-radius:20px 20px 6px 20px}#fil small{display:block;font-size:12px;opacity:.65;margin-top:2px}#fil img{width:44px;height:44px;vertical-align:middle}#fil button{min-height:36px;padding:4px 12px;background:var(--coral);color:#fff;font-weight:800;margin-top:6px}
+.ecrire{display:flex;gap:8px;margin-top:8px}#corps .ecrire input{flex:1;text-transform:none;font-size:17px;height:48px}.vite{display:flex;gap:6px;overflow-x:auto;touch-action:pan-x;scrollbar-width:none;padding:6px 0}.vite button{flex:none;min-height:38px;padding:5px 13px;font-size:15px}
+.pastille{display:inline-block;min-width:24px;height:24px;line-height:24px;border-radius:12px;background:var(--coral);color:#fff;font:800 14px/24px Nunito,sans-serif;text-align:center;padding:0 7px;margin-left:8px}#bMenu .pastille{background:var(--sun);color:var(--ink)}
 /* menu de pause : une liste sur le côté, un curseur, la partie visible derrière */
 #pan.pause{background:#0a4a5055;display:flex;justify-content:flex-end;align-items:center;padding:14px}
 #pan.pause>div{width:min(330px,88vw);animation:glisse .22s ease-out;border:6px solid var(--teal);border-radius:30px}
@@ -207,8 +219,9 @@ kbd.A{background:#2e8540}kbd.B{background:#c9302c}kbd.X{background:#2466b8}kbd.Y
 <canvas id="vue"></canvas>
 <div id="jeu" hidden>
  <div class="hud" id="heure"><b id="hh">08:00</b><span id="jj">Jour 1</span></div>
- <div class="hud" id="droite"><div id="argent">0 perle</div><button data-p="pause" id="bMenu"><kbd class="m Y">Y</kbd>Menu</button></div>
+ <div class="hud" id="droite"><div id="argent">0 perle</div><button data-p="pause" id="bMenu"><kbd class="m Y">Y</kbd>Menu<span class="pastille" hidden></span></button></div>
  <div class="hud" id="but"></div>
+ <div class="hud" id="coach" hidden></div>
  <div class="hud" id="agir"><button hidden></button><button class="plus" hidden></button></div>
  <div class="hud" id="chances" hidden></div>
  <div class="hud" id="combat" hidden><p></p><div class="ba"><span>Poisson</span><i><u></u></i></div><div class="ba te"><span>Ligne</span><i><u></u></i></div></div>
@@ -595,7 +608,7 @@ const img=id=>`<img alt="" src="${icone(id)}">`;
 
 /* ───────── État de la partie ───────── */
 const CLE='ile-mimosa-1';let S=null;
-const neuf=(o)=>({...o,jour:1,min:8*60,arg:500,inv:{armoire:1},tenue:null,garde:{},arbres:[],fleurs:[],objets:[],traces:[],rochers:[],poses:[],am:{},dem:{},don:{},vu:{},v:8,veh:{own:{},c:{},cur:''},codes:{},qu:0,rec:{},iles:{},vz:{},hist:{},chap:{},chj:{},maison:0,but:0,st:{},meteo:0,son:1,cad:{},lg:{}});
+const neuf=(o)=>({...o,jour:1,min:8*60,arg:500,inv:{armoire:1},tenue:null,garde:{},arbres:[],fleurs:[],objets:[],traces:[],rochers:[],poses:[],am:{},dem:{},don:{},vu:{},v:8,veh:{own:{},c:{},cur:''},codes:{},tuto:{},mj:null,cadm:{},qu:0,rec:{},iles:{},vz:{},hist:{},chap:{},chj:{},maison:0,but:0,st:{},meteo:0,son:1,cad:{},lg:{}});
 let visite=false,maPartie=null,hote=null;
 const garde=()=>{if(S&&enJeu&&!visite){try{localStorage.setItem(CLE,JSON.stringify({...S,px:J.x,pz:J.z,int:interieur}))}catch(e){}}};
 const charge=()=>{try{return JSON.parse(localStorage.getItem(CLE))}catch(e){return null}};
@@ -604,7 +617,7 @@ const fmt=n=>n.toLocaleString('fr-FR')+(n>1?' perles':' perle');
 function ajoute(id,n=1){S.inv[id]=nb(id)+n;if(!S.vu[id])S.vu[id]=1}
 function ote(id,n=1){S.inv[id]=nb(id)-n;if(S.inv[id]<=0)delete S.inv[id]}
 function paye(n){S.arg+=n;majHud()}
-const stat=(k,n=1)=>{S.st[k]=(S.st[k]||0)+n;verifBut()};
+const stat=(k,n=1)=>{S.st[k]=(S.st[k]||0)+n;verifBut();verifMissions()};
 const especes=()=>Object.keys(S.don).length;
 const BUTS=[
  ['Secoue un arbre fruitier et ramasse 3 fruits',s=>s.st.fruit>=3,200],['Fais la connaissance de 5 habitants',s=>(s.st.connu||0)>=5,400],
@@ -614,6 +627,13 @@ const BUTS=[
  ['Rends 3 services aux habitants',s=>s.st.service>=3,1000],['Agrandis ta maison chez Barnabé',s=>s.maison>=1,1000],
  ['Fais pousser une fleur en arrosant',s=>s.st.pousse>=1,800],['Expose 20 espèces au musée',s=>Object.keys(s.don).length>=20,5000],['Écoute 8 scènes d\'histoire entre voisins',s=>Object.keys(s.hist).length>=8,3000],['Découvre toute l\'histoire de 3 habitants',s=>Object.values(s.chap).filter(n=>n>=3).length>=3,5000],['Assiste à la fête du mimosa',s=>s.hist.fete,10000],['Change de tenue',s=>s.st.tenue>=1,400],['Porte une création de Mirabelle',s=>Object.keys(s.garde||{}).length>=1,1000],['Visite l\'île de quelqu\'un',s=>s.st.visite>=1,1000],['Explore les trois îlots',s=>Object.keys(s.vz||{}).length>=3,3000],['Pêche un poisson rare ou légendaire',s=>s.st.rare>=1,1500],['Termine la carte de Joséphine',s=>s.qu>=9,5000],['Change de tête au salon de Frisette',s=>s.st.salon>=1,600],['Achète ton propre bateau',s=>!!s.bat,2000],['Ouvre ton commerce',s=>!!s.com,2000],['Sers 20 clients',s=>s.st.client>=20,4000],['Roule avec ton propre véhicule',s=>s.st.roule>=1,2000]];
 function verifBut(){const b=BUTS[S.but];if(b&&b[1](S)){S.but++;paye(b[2]);note(`Objectif réussi : +${fmt(b[2])}`);son('gagne');verifBut()}majHud()}
+
+/* missions du jour : trois petites envies, tirées chaque matin */
+const MISSIONS={fruits:['Récolte 6 fruits','fruit',6,300,'pomme'],peche:['Pêche 2 poissons','poisson',2,350,'o_canne'],insectes:['Attrape 2 insectes','insecte',2,350,'morpho'],fossile:['Déterre un fossile','fossile',1,300,'f_dent'],service:['Rends un service à un voisin','service',1,400,'coqR'],potins:['Écoute deux voisins discuter','ecoute',1,250,'m_livre'],atelier:['Fabrique un objet à l\'établi','craft',1,350,'o_hache'],deco:['Pose un meuble','pose',1,200,'chaise'],clients:['Sers 3 clients dans ta boutique','client',3,500,'gateau'],balade:['Fais un tour en véhicule','roule',1,200,'veh_velo'],visite:['Rends visite à un ami','visite',1,500,'bat_0'],courrier:['Écris à un ami','lettre',1,250,'m_lettre']};
+function missionsDuJour(){if(!S||visite)return;if(S.mj&&S.mj.j===S.jour&&S.mj.l)return;const ok=k=>k==='clients'?!!S.com:k==='balade'?S.veh&&Object.keys(S.veh.own).length>0:k==='visite'||k==='courrier'?!!ENLIGNE.code&&ENLIGNE.amis.length>0:k==='atelier'||k==='deco'?S.jour>1:true,av=S.mj&&S.mj.l?S.mj.l.map(m=>m.k):[],L=Object.keys(MISSIONS).filter(ok).sort((a,b)=>av.includes(a)-av.includes(b)+(rnd()-.5)*.9).slice(0,3);S.mj={j:S.jour,b:0,l:L.map(k=>({k,d:S.st[MISSIONS[k][1]]||0,f:0}))}}
+const avanceM=m=>min(MISSIONS[m.k][2],(S.st[MISSIONS[m.k][1]]||0)-m.d);
+function verifMissions(){if(visite||!enJeu)return;missionsDuJour();const M=S.mj;for(const m of M.l)if(!m.f&&avanceM(m)>=MISSIONS[m.k][2]){m.f=1;paye(MISSIONS[m.k][3]);note('Mission du jour : +'+fmt(MISSIONS[m.k][3]));son('gagne')}
+  if(!M.b&&M.l.every(m=>m.f)){M.b=1;paye(600);note('Les 3 missions du jour : bonus +'+fmt(600));petales(['#ffd23f','#f2604c','#35ad9c'],30,4)}majHud()}
 
 /* ───────── Son ───────── */
 let AC,gM;const freq=n=>440*2**((n-69)/12);
@@ -973,7 +993,7 @@ function nouveauJour(premier){
   S.meteo=premier?0:rnd()<.27?1:0;
   jourZone();S.lj=S.jour;GENS.forEach(demande);if(!premier&&!visite){ventesDeNuit();if(enJeu)arriveeTouristes()}
   S.shop=[...MEUBLES].sort(()=>rnd()-.5).slice(0,6);
-  if(conv)finConv();
+  if(conv)finConv();missionsDuJour();
   viderFaune();voirTout();if(!premier)verifBut();majHud();garde()}
 function jourZone(){const Z=ZONES[zone];
   for(const a of S.arbres){if(a.age<3)a.age++;a.b=0;if(a.t!=='sapin'&&a.t!=='chene'&&a.age>=3&&!a.f){a.d=(a.d||0)+1;if(a.d>=2){a.f=3;a.d=0}}}
@@ -1002,6 +1022,7 @@ function migre(){for(const k of ['hist','chap','chj'])S[k]=S[k]||{};
     for(const a of S.arbres)if(a.t==='coco'&&cote(a.x,a.z)>7){const p=lieu(1.4,true);if(p){a.x=p.x;a.z=p.z}}
     S.objets=S.objets.filter(o=>!(['coqR','coqS','etoile'].includes(o.k)&&cote(o.x,o.z)>7));
     if(S.bat&&!S.bat.ile)Object.assign(S.bat,mouillage(0));nouvelleTerre();for(let i=solides.length;i--;)if(!solides[i].fixe)solides.splice(i,1)}
+  S.tuto=S.tuto||{};S.cadm=S.cadm||{};
   if(S.v<8){S.v=8;separeBarbe(S.tenue)}
   /* les traits du visage ont leurs valeurs par défaut dans tenueDe */
   S.rec=S.rec||{};S.iles=S.iles||{};S.vz=S.vz||{};S.qu=S.qu||0;
@@ -1270,7 +1291,7 @@ function modeleVeh(){if(gVeh){scene.remove(gVeh);gVeh.traverse(o=>o.geometry&&o.
   gVeh.roues=o.roues.map(([x,y,z,q,e])=>{const m=mesh(GARAGE.roue(q,e));m.position.set(x,y,z);m.q=q;gVeh.add(m);return m});scene.add(gVeh)}
 const peutMonter=()=>enJeu&&!interieur&&!nav&&!peche&&!visite&&!embarque&&!service;
 function monter(k){if(!S.veh.own[k])return;if(!peutMonter()){son('non');note(interieur?'Sors d\'abord de la maison !':'Pas ici !');return}
-  finConv();monte=S.veh.cur=k;vit=0;modeleVeh();J.a=tourne(J.a,J.a,1);S.st.roule=(S.st.roule||0)+1;verifBut();if(VL[k].moteur){bip(90,0,.18,'sawtooth',.09,170);bip(150,.16,.3,'sawtooth',.07,95)}else{bip(1900,0,.12,'sine',.09);bip(1900,.14,.25,'sine',.09)}hudT=null;garde()}
+  finConv();monte=S.veh.cur=k;vit=0;modeleVeh();J.a=tourne(J.a,J.a,1);stat('roule');if(VL[k].moteur){bip(90,0,.18,'sawtooth',.09,170);bip(150,.16,.3,'sawtooth',.07,95)}else{bip(1900,0,.12,'sine',.09);bip(1900,.14,.25,'sine',.09)}hudT=null;garde()}
 function descendre(muet_){if(!monte)return;monte=null;vit=0;penche=0;modeleVeh();if(moi){moi.jg.rotation.set(0,0,0);moi.jd.rotation.set(0,0,0);moi.bg.rotation.set(0,0,.35);moi.bd.rotation.set(0,0,-.35)}if(!muet_)bip(420,0,.1,'triangle',.07,250);hudT=null}
 /* sur la route ou à travers champs : on prend de l'élan, on tourne en se penchant */
 function rouler(ix,iz,q,dt){const o=VL[monte],but_=q>.12?o.v*min(1,q*1.05)*(dChemin(J.x,J.z)<1.3||zone?1:.86):0;vit=lerp(vit,but_,min(1,dt*(but_>vit?o.acc:4.2)));if(vit<.05)vit=0;
@@ -1299,6 +1320,69 @@ function valideBonus(){const z=$('#bonus'),dis=t=>$('#msgBonus').textContent=t;i
   const c=GARAGE.CADEAUX[k];S.codes[k]=1;if(c.perles)paye(c.perles);for(const i in c.inv||{})ajoute(i,c.inv[i]);for(const g of c.garde||[])S.garde[g]=1;if(c.veh){S.veh.own[c.veh]=1;S.veh.cur=c.veh}
   garde();majHud();dessine();$('#msgBonus').textContent='Cadeau reçu : '+c.t+' !'+(c.veh?' Il t\'attend dans ton garage.':'');son('gagne');petales(['#ffd23f','#f2604c','#35ad9c','#e0569a','#ffffff'],50,4)}
 
+/* ───────── Conseils ───────── */
+/* un conseil arrive quand la situation s'y prête, et seulement si le joueur n'a pas déjà compris tout seul (fait) */
+const mode=(doigt_,clavier,manette)=>pad.actif?manette:document.body.classList.contains('tactile')?doigt_:clavier;
+const presDe=(L,r)=>L.some(o=>hypot(o.x-J.x,o.z-J.z)<r),eauPres=()=>[0,1,2,3,4,5,6,7].some(i=>eauEn(J.x+sin(i*.785)*3.2,J.z+cos(i*.785)*3.2)),va_=k=>['M\'y guider',()=>guider(k)],ouvrir=(q,t='Voir')=>[t,()=>{choixP=q;panneau(q)}];
+let pasFaits=0;
+const CONSEILS=[
+ {k:'bouger',t:'Se déplacer',ic:'m_carte',x:()=>mode('Pose ton doigt n\'importe où à gauche de l\'écran : le pad vient dessous. Pousse à fond pour courir.','Flèches ou ZQSD pour marcher, Maj pour courir.','Stick gauche pour marcher, à fond pour courir.'),q:()=>true,fait:()=>pasFaits>14},
+ {k:'action',t:'Le bouton Action',ic:'o_main',x:()=>'Il fait toujours ce qui est écrit en bas : ramasser, parler, entrer, pêcher… '+mode('Touche Action, ou le texte lui-même.','Appuie sur Espace.','Appuie sur A.'),q:()=>!!but,fait:()=>(S.st.connu||0)>0&&(S.st.fruit||0)>0},
+ {k:'fruits',t:'Des fruits à cueillir',ic:'pomme',x:()=>'Secoue l\'arbre, puis ramasse ce qui tombe. Un fruit se vend, se mange pour courir plus vite, ou se plante pour faire un nouvel arbre.',q:()=>S.arbres.some(a=>a.f>0&&hypot(a.x-J.x,a.z-J.z)<3),fait:()=>S.st.fruit>0},
+ {k:'ramasser',t:'Ramasse tout ce qui traîne',ic:'coqR',x:()=>'Coquillages, branches, herbes : tout se vend chez Barnabé, et les matériaux servent à fabriquer des meubles à l\'établi. Il en repousse chaque matin.',q:()=>presDe(S.objets,2.6),fait:()=>S.jour>3},
+ {k:'voisins',t:'Les habitants',ic:'m_livre',x:()=>'Parle-leur chaque jour. Ils te demandent des services bien payés, deviennent tes amis, et finissent par te raconter leur histoire.',q:()=>(S.st.connu||0)>=1,fait:()=>S.st.service>0},
+ {k:'peche',t:'À quoi sert la pêche ?',ic:'truite',x:()=>'À gagner des perles et à remplir le musée. Prends la canne au bord de l\'eau, lance, et attends que ça morde. Ensuite, maintiens pour tirer et relâche avant que la ligne casse. Les poissons rares sortent la nuit.',q:()=>outil===2||eauPres(),fait:()=>S.st.poisson>1},
+ {k:'insectes',t:'Les insectes',ic:'morpho',x:()=>'Prends le filet et approche doucement : si tu cours, ils s\'envolent. Ils changent selon la saison et l\'heure.',q:()=>outil===1||!!idee&&idee[0]===1,fait:()=>S.st.insecte>1},
+ {k:'fossiles',t:'Une croix au sol ?',ic:'f_dent',x:()=>'Prends la pelle et creuse dessus : il y a un fossile. Quatre croix apparaissent chaque matin sur l\'île.',q:()=>presDe(S.traces,3.5)||outil===4,fait:()=>S.st.fossile>1},
+ {k:'arroser',t:'Faire pousser des fleurs',ic:'f_rose',x:()=>'Arrose tes fleurs : le lendemain, de nouvelles peuvent pousser à côté. Deux couleurs voisines donnent parfois une couleur rare.',q:()=>outil===5,fait:()=>S.st.pousse>0},
+ {k:'vendre',t:'Vends ce que tu as trouvé',ic:'boutiqueI',x:()=>'Barnabé achète tout ce que tu ramasses. Avec tes perles, tu pourras agrandir ta maison, t\'habiller et acheter un véhicule.',q:()=>!zone&&Object.keys(S.inv).reduce((n,k)=>n+(I[k].cat==='meuble'?0:(I[k].p||0)*nb(k)),0)>450,fait:()=>S.maison>0||S.but>8,a:()=>va_('boutique')},
+ {k:'musee',t:'Le musée d\'Aldéric',ic:'f_ambre',x:()=>'Donne-lui un exemplaire de chaque poisson, insecte et fossile. Il te récompense quand la collection grandit.',q:()=>!zone&&Object.keys(S.inv).some(k=>['poisson','insecte','fossile'].includes(I[k].cat)&&!S.don[k]),fait:()=>especes()>2,a:()=>va_('musee')},
+ {k:'carte',t:'Où aller ?',ic:'m_carte',x:()=>'Quand tu t\'arrêtes, la mini-carte apparaît. Touche-la et choisis un lieu : un chemin de lumière te guide jusqu\'à lui.',q:()=>tJeu>60&&S.but>=1,a:()=>ouvrir('carte','Essayer')},
+ {k:'missions',t:'Tes missions du jour',ic:'o_pelle',x:()=>'Chaque matin, trois petites missions t\'attendent, avec un bonus si tu les fais toutes. Elles sont dans Menu, « Missions et guide ».',q:()=>S.but>=1&&tJeu>90,a:()=>ouvrir('guide')},
+ {k:'amis',t:'Jouer avec tes amis',ic:'bat_0',x:()=>'Mets ton île en ligne : tu reçois un code court, comme LOU-4K7Q. Tu le donnes à tes amis, ils te donnent le leur, et vous pouvez vous rendre visite et vous écrire. Une seule fois suffit.',q:()=>!versionClaude&&tJeu>150&&!zone,fait:()=>!!ENLIGNE.code&&ENLIGNE.amis.length>0,a:()=>ouvrir('amis',ENLIGNE.code?'Voir mon code':'Avoir mon code')},
+ {k:'cle',t:'Ta clé personnelle',ic:'m_disque',x:()=>'Ton code court se partage, ta clé se garde. Note-la : elle te rend ton île si tu changes de téléphone ou si le navigateur efface tout.',q:()=>!!ENLIGNE.code,a:()=>{const f=()=>{cleOuverte=true;panneau('amis')};return['Voir ma clé',f]}},
+ {k:'messages',t:'Écrire à un ami',ic:'m_lettre',x:()=>'Dans Menu, « Messages », tu peux écrire à tes amis et même leur envoyer un cadeau de ton sac.',q:()=>ENLIGNE.amis.length>0&&!!ENLIGNE.code,fait:()=>S.st.lettre>0,a:()=>ouvrir('messages','Écrire')},
+ {k:'etabli',t:'Fabriquer des meubles',ic:'chaise',x:()=>'Tu as du bois ! À l\'établi, près de la place, il se transforme en meubles. Pose-les chez toi ou dehors depuis ton sac.',q:()=>!zone&&nb('bois')>=4,fait:()=>S.st.craft>0,a:()=>va_('etabli')},
+ {k:'dormir',t:'Il se fait tard',ic:'m_maison',x:()=>'Dors dans ton lit pour passer au lendemain : nouveaux coquillages, nouvelles croix, nouvelles missions. La nuit, certaines espèces rares ne sortent que maintenant.',q:()=>S.min>1200&&!zone,fait:()=>S.st.dodo>0,a:()=>va_('maison')},
+ {k:'vehicule',t:'Un véhicule ?',ic:'veh_trott',x:()=>'Tu as de quoi t\'offrir ta première trottinette chez Boulon, le garagiste du sud. La grande route fait tout le tour de l\'île.',q:()=>!zone&&S.arg>=3500,fait:()=>Object.keys(S.veh.own).length>0,a:()=>va_('garage')},
+ {k:'marin',t:'D\'autres îles',ic:'bat_1',x:()=>'Gaspard, au ponton du sud, peut t\'emmener vers trois îlots : la neige, le volcan et la jungle. Il a juste besoin d\'un coup de main pour sa barque.',q:()=>!zone&&S.jour>=2,fait:()=>S.qu>0,a:()=>va_('ponton')},
+ {k:'commerce',t:'Ouvre ta boutique',ic:'gateau',x:()=>'Tu as assez de perles pour acheter le local à vendre. Tu pourras y servir des clients et vendre tes créations.',q:()=>!zone&&S.arg>=PRIX_LOCAL,fait:()=>!!S.com,a:()=>va_('commerce')}];
+let conseil_=null,tConseil=4,tVu=0;
+const conseilsActifs=()=>S.cons===undefined||S.cons;
+function finConseil(){if(!conseil_)return;S.tuto[conseil_.k]=1;conseil_=null;tConseil=16;$('#coach').hidden=true;document.body.classList.remove('conseille')}
+function montreConseil(c){conseil_=c;document.body.classList.toggle('conseille',c.k!=='carte');tVu=0;const a=c.a&&c.a();$('#coach').innerHTML='<div role="status"><div class="h"><img alt="" src="'+icone(I[c.ic]?c.ic:'m_livre')+'"><span>'+esc(c.t)+'</span></div><p>'+esc(c.x())+'</p><div class="b">'+(a?'<button class="go" data-c="a">'+esc(a[0])+'</button>':'')+'<button data-c="ok">Compris</button></div></div>';$('#coach').hidden=false;$('#coach').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;son('clic');finConseil();if(b.dataset.c==='a'&&a&&!occupe&&!peche)a[1]()};son('prend')}
+function majConseils(dt){if(!S||!enJeu||visite||cine||!$('#carton').hidden)return;if(J.v>.5)pasFaits+=J.v*dt;if(occupe||peche||nav||interieur||service||dial)return;
+  if(conseil_){tVu+=dt;if(tVu>4&&conseil_.fait&&conseil_.fait()||tVu>28)finConseil();return}
+  if(!conseilsActifs()||(tConseil-=dt)>0)return;tConseil=1;for(const c of CONSEILS){if(S.tuto[c.k])continue;if(c.fait&&c.fait()){S.tuto[c.k]=1;continue}if(c.q()){montreConseil(c);return}}}
+function pageGuide(){missionsDuJour();const M=S.mj;return '<h3>Missions du jour</h3>'+M.l.map(m=>{const D_=MISSIONS[m.k];return '<div class="miss '+(m.f?'ok':'')+'"><img alt="" width="46" height="46" src="'+icone(I[D_[4]]?D_[4]:'m_livre')+'"><b>'+D_[0]+'</b><i>'+(m.f?'Fait !':avanceM(m)+'/'+D_[2])+'</i><i>+'+D_[3]+'</i></div>'}).join('')+'<p>'+(M.b?'Bonus gagné ! De nouvelles missions arrivent demain matin.':'Les trois terminées : bonus de '+fmt(600)+'.')+'</p><h3>Guide de l\'île</h3>'+CONSEILS.map(c=>'<details><summary>'+esc(c.t)+'</summary><p>'+esc(c.x())+'</p></details>').join('')+'<p><button data-a="cons">Conseils pendant le jeu : '+(conseilsActifs()?'oui':'non')+'</button> <button data-a="revoir">Revoir tous les conseils</button></p>'}
+
+/* ───────── Messagerie ───────── */
+let bells=[],convAvec='',fil=[],tBell=0,tFil=0,cadJoint='',msgOccupe=false;const dejaVu=new Set();
+const estAmi=c=>ENLIGNE.amis.some(a=>a.code===c),nonLus=()=>bells.filter(b=>b.t>ENLIGNE.vu(b.de)).length;
+function majPastille(){const n=nonLus(),e=$('#bMenu .pastille');e.hidden=!n;e.textContent=n}
+async function releve(){if(!ENLIGNE.code||versionClaude)return;try{const L=await ENLIGNE.sonnettes(),neufs=L.filter(b=>b.t>ENLIGNE.vu(b.de)&&!dejaVu.has(b.de+b.t)&&!(quoi==='conv'&&finPan&&convAvec===b.de));bells=L;for(const b of neufs){dejaVu.add(b.de+b.t);if(enJeu){note((estAmi(b.de)?'Message de ':'Nouvel ami ? ')+b.nom);son('perles')}}majPastille();if(finPan&&quoi==='messages')dessine()}catch(e){}}
+setInterval(()=>{if(!enJeu||document.hidden)return;const t=performance.now();if(finPan&&quoi==='conv'){if(t-tFil>7000)chargeFil()}else if(t-tBell>40000||!tBell){tBell=t;releve()}},1500);
+const heureM=t=>{const d=new Date(t),a=new Date();return(d.toDateString()===a.toDateString()?'':d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+', ')+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})};
+function pageMessages(){if(versionClaude)return'<p>La messagerie marche sur le vrai site du jeu : ile-mimosa.pages.dev</p>';if(!ENLIGNE.code)return'<p>Pour écrire à tes amis, mets d\'abord ton île en ligne. Tu recevras ton code court.</p><p><button class="go" data-a="amis">Avoir mon code</button></p>';
+  const D_=bells.filter(b=>!estAmi(b.de)),L=[...ENLIGNE.amis].map(a=>({...a,b:bells.find(b=>b.de===a.code)})).sort((a,b)=>(b.b?b.b.t:0)-(a.b?a.b.t:0));
+  return(D_.length?'<h3>Ils t\'ont ajouté</h3>'+D_.map(b=>'<div class="li"><span><b>'+esc(b.nom)+'</b>'+b.de+'</span><button class="go" data-msg="accepte:'+b.de+'">Ajouter</button><button data-msg="refuse:'+b.de+'">Ignorer</button></div>').join(''):'')+
+   '<h3>Mes amis</h3>'+(L.length?L.map(a=>'<div class="li"><span><b>'+esc(a.nom)+(a.b&&a.b.t>ENLIGNE.vu(a.code)?'<span class="pastille">nouveau</span>':'')+'</b>'+(a.b?'Dernier signe '+depuis(a.b.t):a.code)+'</span><button class="go" data-msg="ouvre:'+a.code+'">Écrire</button></div>').join(''):'<p>Ajoute d\'abord un ami avec son code.</p>')+'<p><button data-a="amis">Ajouter un ami</button></p>'}
+const nomAmi=c=>(ENLIGNE.amis.find(a=>a.code===c)||{}).nom||c,VITE=['Coucou !','Tu viens sur mon île ?','J\'arrive !','Merci !','Regarde ma maison !','Bonne nuit','❤️','😂','🌼'];
+const lisCad=c=>{const [k,n]=String(c||'').split('*');return Object.prototype.hasOwnProperty.call(I,k)&&!['habit','outil'].includes(I[k].cat)?{k,n:clamp(parseInt(n)||1,1,9)}:null};
+const bullesFil=()=>fil.length?fil.map(m=>{const moi_=m.de===ENLIGNE.code,c=lisCad(m.cad);return '<div class="'+(moi_?'moi':'')+'">'+esc(m.txt)+(c?(m.txt?'<br>':'')+img(c.k)+' <b>'+esc(I[c.k].n)+(c.n>1?' ×'+c.n:'')+'</b>'+(moi_?'':S.cadm[m.id]?'<br><small>Cadeau rangé dans ton sac</small>':'<br><button data-msg="prend:'+m.id+'">Prendre le cadeau</button>'):'')+'<small>'+heureM(m.t)+'</small></div>'}).join(''):'<p>Dis-lui bonjour !</p>';
+const pageConv=()=>'<div id="fil" aria-live="polite">'+bullesFil()+'</div><div class="vite">'+VITE.map((v,i)=>'<button data-msg="vite:'+i+'">'+v+'</button>').join('')+'</div>'+(cadJoint?'<p style="margin:4px 0">Cadeau joint : <b>'+esc(I[cadJoint].n)+'</b> <button data-msg="sanscad">Retirer</button></p>':'')+'<div class="ecrire"><input type="text" id="msgTxt" maxlength="240" placeholder="Ton message" aria-label="Ton message" autocomplete="off"><button data-msg="cadeau" aria-label="Joindre un cadeau">'+'<img alt="" width="30" height="30" src="'+icone('m_cadeau')+'"></button><button class="go" data-msg="envoie">Envoyer</button></div><p id="msgEtat" role="status"></p>';
+const basFil=()=>{const f=$('#fil');if(f)f.scrollTop=f.scrollHeight},etatM=t=>{const e=$('#msgEtat');if(e)e.textContent=t};
+async function chargeFil(){tFil=performance.now();const c=convAvec;try{const L=await ENLIGNE.messages(c);if(c!==convAvec)return;const n=L.length&&L[L.length-1].t;if(n)ENLIGNE.lu(c,Math.max(n,(bells.find(b=>b.de===c)||{t:0}).t));majPastille();if(L.map(m=>m.id).join()!==fil.map(m=>m.id).join()){fil=L;const f=$('#fil');if(f&&quoi==='conv'){f.innerHTML=bullesFil();basFil()}}etatM('')}catch(e){etatM(e.k?e.message:'Messages indisponibles pour le moment.')}}
+function ouvreConv(c){convAvec=c;fil=[];if(finPan)fermer();const p=panneau('conv');chargeFil();return p}
+async function envoieMsg(txt){if(msgOccupe)return;txt=txt.trim();if(!txt&&!cadJoint)return;const k=cadJoint;if(k&&nb(k)<1){cadJoint='';dessine();return}msgOccupe=true;etatM('Envoi…');
+  try{const m=await ENLIGNE.ecris(convAvec,S.nom,txt,k?k+'*1':'');if(k){ote(k);cadJoint=''}fil.push(m);stat('lettre');garde();if(quoi==='conv'&&finPan){dessine();basFil()}son('prend')}catch(e){etatM(e.k?e.message:'Le message n\'est pas parti. Réessaie.');son('non')}finally{msgOccupe=false}}
+async function actionMsg(b){const [a,x]=b.dataset.msg.split(':');
+  if(a==='ouvre')return void ouvreConv(x);if(a==='vite')return envoieMsg(VITE[+x]);if(a==='envoie')return envoieMsg($('#msgTxt').value);if(a==='sanscad'){cadJoint='';return dessine()}
+  if(a==='cadeau'){const t=$('#msgTxt').value;fermer();const k=await choisirObjet('Quel cadeau ?',k=>I[k].cat!=='outil'&&I[k].cat!=='habit');if(k)cadJoint=k;panneau('conv');$('#msgTxt').value=t;basFil();return}
+  if(a==='prend'){const m=fil.find(m=>m.id===x),c=m&&lisCad(m.cad);if(!c||m.de===ENLIGNE.code||S.cadm[x])return;S.cadm[x]=1;ajoute(c.k,c.n);son('gagne');note('Cadeau de '+nomAmi(convAvec)+' : '+I[c.k].n);garde();const f=$('#fil');f.innerHTML=bullesFil();return}
+  if(a==='refuse'){ENLIGNE.refuse(x);bells=bells.filter(q=>q.de!==x);majPastille();return dessine()}
+  if(a==='accepte'){const q=bells.find(q=>q.de===x);ENLIGNE.ami(x,q?q.nom:'');ENLIGNE.lu(x,q?q.t:0);majPastille();son('gagne');ENLIGNE.sonne(x,S.nom).catch(()=>{});dessine()}}
+
 /* ───────── Menu de pause ───────── */
 const page=(x,a)=>['b','#fff8e2',x,.5,0,.36,.72,.05,0,a,0];
 Object.assign(I,{m_carte:{cat:'habit',g:[page(-.33,.35),page(0,-.35),page(.33,.35),['b','#6cbf52',-.3,.62,.05,.22,.2,.03,0,.35],['b','#4c7bd0',.03,.4,.05,.24,.22,.03,0,-.35],['s','#e23d36',.33,.62,.07,.13,.13,.06]]},
@@ -1306,10 +1390,12 @@ Object.assign(I,{m_carte:{cat:'habit',g:[page(-.33,.35),page(0,-.35),page(.33,.3
  m_roue:{cat:'habit',g:[['c','#8fa0a8',0,.5,0,.72,.18,.72,1.57],...[...Array(8)].map((_,i)=>['b','#8fa0a8',.42*sin(i*PI/4),.5+.42*cos(i*PI/4),0,.17,.2,.18,0,0,-i*PI/4]),['c','#fff8e2',0,.5,.03,.28,.18,.28,1.57]]},
  m_disque:{cat:'habit',g:[['b','#4c7bd0',0,.5,0,.86,.86,.12],['b','#dfe9f0',0,.77,.05,.46,.28,.06],['b','#fff8e2',0,.3,.05,.58,.4,.06],['b','#4c7bd0',.1,.77,.08,.1,.18,.04]]},
  m_cadeau:{cat:'habit',g:[['b','#e0569a',0,.36,0,.8,.62,.7],['b','#ff9ac4',0,.7,0,.9,.18,.8],['b','#ffd23f',0,.42,0,.16,.76,.74],['b','#ffd23f',0,.72,0,.18,.2,.84],['s','#ffd23f',.17,.88,0,.32,.2,.16,0,0,.4],['s','#ffd23f',-.17,.88,0,.32,.2,.16,0,0,-.4]]},
+ m_lettre:{cat:'habit',g:[['b','#fff8e2',0,.46,0,1,.68,.1],['b','#e6d3a4',-.24,.55,.06,.6,.03,.03,0,0,-.62],['b','#e6d3a4',.24,.55,.06,.6,.03,.03,0,0,.62],['s','#f2604c',0,.42,.07,.17,.17,.06]]},
+ boutiqueI:{cat:'habit',g:[['b','#d5ecdf',0,.34,0,.9,.68,.7],['p','#2f8f5a',0,.62,0,1.2,.4,.96],...[-.3,-.1,.1,.3].map((x,i)=>['b',i%2?'#ffffff':'#f2604c',x,.58,.42,.2,.05,.3,.4])]},
  m_retour:{cat:'habit',g:[['b','#f2604c',0,.5,0,.2,.95,.16,0,0,.78],['b','#f2604c',0,.5,0,.2,.95,.16,0,0,-.78]]}});
 let choixP='sac',parRetour=false;
-const OPTIONS=()=>visite?[['carte','Carte','m_carte'],['rentrer','Rentrer chez moi','bat_0'],['','Fermer','m_retour']]:[['sac','Sac','t_acc_sac'],['carte','Carte','m_carte'],['collection','Collection','morpho'],['histoires','Histoires','m_livre'],['tenue','Garde-robe','t_haut_mariniere'],['garage','Mon garage','veh_scoot'],['createur','Mon portrait',''],['amis','Mes amis et visites','bat_0'],['bonus','Code cadeau','m_cadeau'],['sauver','Sauvegarder','m_disque'],['menu','Options','m_roue'],['','Fermer','m_retour']];
-const pagePause=()=>'<div class="etatP"><span>'+$('#hh').textContent+', jour '+S.jour+'</span><span>'+(visite?'En visite':fmt(S.arg))+'</span></div>'+OPTIONS().map(([k,n,i])=>'<button class="lp" data-pause="'+k+'"><img alt="" src="'+(i?icone(i):portrait(S))+'">'+n+'</button>').join('');
+const OPTIONS=()=>visite?[['carte','Carte','m_carte'],['rentrer','Rentrer chez moi','bat_0'],['','Fermer','m_retour']]:[['sac','Sac','t_acc_sac'],['carte','Carte','m_carte'],['collection','Collection','morpho'],['histoires','Histoires','m_livre'],['tenue','Garde-robe','t_haut_mariniere'],['garage','Mon garage','veh_scoot'],['createur','Mon portrait',''],['amis','Mes amis et visites','bat_0'],['messages','Messages','m_lettre'],['guide','Missions et guide','o_pelle'],['bonus','Code cadeau','m_cadeau'],['sauver','Sauvegarder','m_disque'],['menu','Options','m_roue'],['','Fermer','m_retour']];
+const pagePause=()=>'<div class="etatP"><span>'+$('#hh').textContent+', jour '+S.jour+'</span><span>'+(visite?'En visite':fmt(S.arg))+'</span></div>'+OPTIONS().map(([k,n,i])=>'<button class="lp" data-pause="'+k+'"><img alt="" src="'+(i?icone(i):portrait(S))+'">'+n+(k==='messages'&&nonLus()?'<span class="pastille">'+nonLus()+'</span>':'')+'</button>').join('');
 /* on revient à la liste quand on ferme une page, sauf si une action a refermé le menu (poser un meuble, planter…) */
 async function menuPause(){if(!enJeu||occupe||peche)return;choixP=visite?'carte':choixP;
   for(;;){const c=await panneau('pause');if(!c)return;choixP=c;
@@ -1318,7 +1404,7 @@ async function menuPause(){if(!enJeu||occupe||peche)return;choixP=visite?'carte'
     parRetour=false;if(c==='createur'){await creerPerso();continue}
     await panneau(c);if(!parRetour||finPan||occupe)return}}
 const ouvre=p=>p==='pause'?menuPause():panneau(p);
-const quitte=()=>{parRetour=true;fermer()};
+const quitte=()=>{if(quoi==='conv'){fermer();panneau('messages').then(()=>{});return}parRetour=true;fermer()};
 
 /* ───────── Création du personnage ───────── */
 let onglet='peau',famille='lisses';const mines=new Map();let fileMines=[];
@@ -1377,7 +1463,7 @@ function nettoie(d){
   const iles={};for(const z of [1,2,3]){const L=d.iles&&typeof d.iles==='object'&&d.iles[z];if(L&&typeof L==='object')iles[z]={...listes(L),j:ent(L.j,0,1e5)}}
   const t=d.tenue&&typeof d.tenue==='object'?ent(d.v,1,99,1)<8?separeBarbe({...d.tenue}):d.tenue:null,ref=tenueDe(n);
   const V=d.veh&&typeof d.veh==='object'?d.veh:{};
-  const s={...n,v:ent(d.v,5,8,5),veh:{own:dico(V.own,k=>a(GARAGE.L,k),un),c:dico(V.c,(k,v)=>a(GARAGE.L,k)&&!!col(v,''),v=>v),cur:a(GARAGE.L,V.cur)?V.cur:''},codes:dico(d.codes,k=>a(GARAGE.CADEAUX,k),un),jour:ent(d.jour,1,1e5),min:num(d.min,0,1439,480),arg:ent(d.arg,0,1e9),inv:dico(d.inv,objet,v=>ent(v,1,1e5)),
+  const s={...n,v:ent(d.v,5,8,5),veh:{own:dico(V.own,k=>a(GARAGE.L,k),un),c:dico(V.c,(k,v)=>a(GARAGE.L,k)&&!!col(v,''),v=>v),cur:a(GARAGE.L,V.cur)?V.cur:''},codes:dico(d.codes,k=>a(GARAGE.CADEAUX,k),un),tuto:dico(d.tuto,k=>/^[a-z]{2,12}$/.test(k),un),cadm:dico(d.cadm,k=>/^[A-Z0-9]{20}$/.test(k),un),mj:d.mj&&typeof d.mj==='object'&&Array.isArray(d.mj.l)&&d.mj.l.length===3&&d.mj.l.every(m=>m&&a(MISSIONS,m.k))?{j:ent(d.mj.j,0,1e5),b:d.mj.b?1:0,l:d.mj.l.map(m=>({k:m.k,d:ent(m.d,0,1e9),f:m.f?1:0}))}:null,cons:ent(d.cons,0,1,1),jour:ent(d.jour,1,1e5),min:num(d.min,0,1439,480),arg:ent(d.arg,0,1e9),inv:dico(d.inv,objet,v=>ent(v,1,1e5)),
    tenue:t&&{haut:a(HAUTS,t.haut)?t.haut:ref.haut,chap:a(CHAPEAUX,t.chap)?t.chap:ref.chap,acc:a(ACCES,t.acc)?t.acc:ref.acc,coif:a(COIFFES,t.coif)?t.coif:ref.coif,cH:col(t.cH,ref.cH),cB:col(t.cB,ref.cB),cS:col(t.cS,ref.cS),cA:col(t.cA,ref.cA),mJ:col(t.mJ,''),mL:col(t.mL,''),mY:col(t.mY,''),me:col(t.me,''),cM:col(t.cM,'#e0569a'),mM:a(MOTIFS,t.mM)?t.mM:'aucun',cY:col(t.cY,ref.cY),...Object.fromEntries(TRAITS.map(([k,L])=>[k,a(L,t[k])?t[k]:ref[k]]))},
    garde:dico(d.garde,k=>a(I,'t_'+k),un),
    ...listes(d),
@@ -1411,7 +1497,7 @@ function pleinEcran(){const d=document,e=d.documentElement;try{const p=enPlein()
 const versionClaude=/claude/.test(location.hostname)||location.origin==='null'||(()=>{try{return window.top!==window.self}catch(e){return true}})();
 /* une partie gardée seulement par le navigateur peut disparaître : on propose de la mettre à l'abri en ligne */
 let tJeu=0,demande_=false,cleOuverte=false;
-setInterval(()=>{if(enJeu&&!document.hidden&&!occupe)tJeu+=5;if(tJeu<180||demande_||!enJeu||ENLIGNE.code||versionClaude||visite||occupe||peche||nav||monte||service||interieur||(S.prot||0)>=3)return;demande_=true;S.prot=(S.prot||0)+1;protege()},5000);
+setInterval(()=>{if(enJeu&&!document.hidden&&!occupe)tJeu+=5;if(tJeu<420||conseil_||demande_||!enJeu||ENLIGNE.code||versionClaude||visite||occupe||peche||nav||monte||service||interieur||(S.prot||0)>=3)return;demande_=true;S.prot=(S.prot||0)+1;protege()},5000);
 async function protege(){const c=await dire(parId('barna')||{n:'Barnabé',ton:55},'Dis, '+S.nom+' ! Ton île n\'est gardée que sur cet appareil. Si le navigateur fait le ménage, elle disparaît. On la met à l\'abri en ligne ?',['Oui, protège-la','Plus tard']);if(c===0){cleOuverte=true;panneau('amis')}else garde()}
 function pageAmis(){const c=ENLIGNE.code,L=ENLIGNE.amis;
   return(versionClaude?'<p style="margin-top:0"><b>Ici, sur la page Claude, les îles en ligne sont bloquées.</b> Ouvre le jeu sur son vrai site pour utiliser les codes courts. Le code long marche partout.</p>':'')+
@@ -1430,7 +1516,7 @@ async function actionAmi(b){const [a,x]=b.dataset.ami.split(':'),dis=(id,t)=>{co
   try{
     if(a==='cree'){dis(zone_,'Mise en ligne…');const d=await paquet();await ENLIGNE.cree(d);cleOuverte=true;dernierEnvoi=d.ile;envoiA=performance.now();son('gagne');if(quoi==='amis'&&finPan)dessine()}
     if(a==='envoi'){dis(zone_,'Envoi…');dernierEnvoi='';await envoieIle();if(quoi==='amis'&&finPan)dessine();if(!etatLigne)dis('#msgAmis','Ton île est à jour en ligne.')}
-    if(a==='ajoute'){const c=ENLIGNE.lisCode($('#codeAmi').value);if(!c){dis(zone_,'Un code ressemble à LOU-4K7Q.');son('non');return}if(c===ENLIGNE.code){dis(zone_,'C\'est ton propre code !');son('non');return}dis(zone_,'Je cherche…');const d=await ENLIGNE.lit(c);ENLIGNE.ami(c,d.nom,d.maj);son('gagne');if(quoi==='amis'&&finPan)dessine();dis(zone_,d.nom+' est dans ta liste !')}
+    if(a==='ajoute'){const c=ENLIGNE.lisCode($('#codeAmi').value);if(!c){dis(zone_,'Un code ressemble à LOU-4K7Q.');son('non');return}if(c===ENLIGNE.code){dis(zone_,'C\'est ton propre code !');son('non');return}dis(zone_,'Je cherche…');const d=await ENLIGNE.lit(c);ENLIGNE.ami(c,d.nom,d.maj);if(ENLIGNE.code)ENLIGNE.sonne(c,S.nom).catch(()=>{});son('gagne');if(quoi==='amis'&&finPan)dessine();dis(zone_,d.nom+' est dans ta liste !')}
     if(a==='va'){if(zone||nav){dis(zone_,'Rentre d\'abord sur l\'île principale avec Gaspard.');son('non');return}dis(zone_,'En route…');const d=await ENLIGNE.lit(x),n=await lireCode(d.ile);ENLIGNE.ami(x,d.nom,d.maj);if(quoi!=='amis'||!finPan)return;n.nom=n.nom||d.nom;fermer();await visiter(n)}
     if(a==='recupere'){const c=ENLIGNE.lisCle($('#cleAmi').value);if(!c){dis(zone_,'La clé fait 23 lettres et chiffres.');son('non');return}
       if(!b.dataset.sur){b.dataset.sur=1;b.textContent='Oui, remplacer la partie d\'ici';dis(zone_,'La partie de cet appareil sera remplacée.');return}
@@ -1467,13 +1553,13 @@ const cases=(L,f)=>`<div class="gr">${L.map(k=>`<button data-k="${k}" class="${p
 const tri=()=>Object.keys(S.inv).sort((a,b)=>I[a].cat.localeCompare(I[b].cat)||I[a].p-I[b].p);
 const qte=k=>`<span class="nb">${nb(k)}</span>`;
 function dessine(){
-  const T={sac:'Ton sac',collection:'Collection du musée',histoires:'Histoires de l\'île',carte:ZONES[zone].n,menu:'Options',pause:S.nom,garage:'Mon garage',atelier:'Le garage de Boulon',bonus:'Code cadeau',acheter:'Boutique : acheter',vendre:'Boutique : vendre',tenue:'Ta garde-robe',couture:'Les créations de Mirabelle',com:S.com?nomCommerce():'',bateaux:'Les bateaux de Gaspard',salon:'Salon de Frisette',code:'Code long',amis:'Mes amis et visites',etabli:'Établi',createur:'À quoi tu ressembles ?',choix:panneau.t};$('#pan').classList.toggle('creer',quoi==='createur');$('#pan').classList.toggle('pause',quoi==='pause');
+  const T={sac:'Ton sac',collection:'Collection du musée',histoires:'Histoires de l\'île',carte:ZONES[zone].n,menu:'Options',pause:S.nom,garage:'Mon garage',atelier:'Le garage de Boulon',bonus:'Code cadeau',acheter:'Boutique : acheter',vendre:'Boutique : vendre',tenue:'Ta garde-robe',couture:'Les créations de Mirabelle',com:S.com?nomCommerce():'',bateaux:'Les bateaux de Gaspard',salon:'Salon de Frisette',code:'Code long',amis:'Mes amis et visites',messages:'Messages',conv:convAvec?nomAmi(convAvec):'',guide:'Missions et guide',etabli:'Établi',createur:'À quoi tu ressembles ?',choix:panneau.t};$('#pan').classList.toggle('creer',quoi==='createur');$('#pan').classList.toggle('pause',quoi==='pause');
   $('#pan h2').textContent=T[quoi];pied.hidden=true;let h='';
   if(quoi==='com')h=pageCommerce();if(quoi==='bateaux')h=pageBateaux();if(quoi==='salon')h=pageSalon();
   if(quoi==='pause')h=pagePause();if(quoi==='garage'||quoi==='atelier')h=pageGarage();if(quoi==='bonus')h=pageBonus();
   if(quoi==='tenue')h=pageTenue();
   if(quoi==='createur'){h=pageCreer();pied.hidden=false;pied.innerHTML='<button data-a="tourne">Tourner</button><button data-a="hasard">Au hasard</button><button data-a="pret" class="go">C\'est moi !</button>'}
-  if(quoi==='code')h=pageCode();if(quoi==='amis')h=pageAmis();
+  if(quoi==='code')h=pageCode();if(quoi==='amis')h=pageAmis();if(quoi==='messages')h=pageMessages();if(quoi==='conv')h=pageConv();if(quoi==='guide')h=pageGuide();
   if(quoi==='couture')h='<p style="margin-top:0">Tu as '+fmt(S.arg)+'. Les couleurs se choisissent ensuite dans ta garde-robe.</p>'+GARDE.filter(g=>g[0]!=='coif').flatMap(([k,,L])=>Object.keys(L).filter(i=>L[i][1]).map(i=>{const a=S.garde[k+'_'+i];return '<div class="li">'+img('t_'+k+'_'+i)+'<span><b>'+L[i][0]+'</b>'+(a?'Dans ta garde-robe':fmt(L[i][1]))+'</span>'+(a?'<button data-tp="'+k+':'+i+'">'+(tenueDe(S)[k]===i?'Porté':'Porter')+'</button>':'<button class="go" data-tachat="'+k+':'+i+'" '+(S.arg<L[i][1]?'disabled':'')+'>Acheter</button>')+'</div>'})).join('');
   if(quoi==='sac'){const L=tri();h='<p style="margin-top:0"><button data-a="tenue" class="go">Changer de tenue</button></p>'+(L.length?cases(L,qte):'<p>Ton sac est vide. Secoue un arbre ou va fouiller la plage !</p>');
     if(pSel&&nb(pSel)){const o=I[pSel],b=[];if(o.cat==='meuble')b.push(['poser','Poser devant moi']);if(o.cat==='fruit'&&!interieur&&pSel!=='coco')b.push(['planter','Planter un arbre']);if(pSel==='appat')b.push(['appater','Mettre à la ligne']);if(o.cat==='fleur'&&!interieur)b.push(['fleurir','Planter la fleur']);if(o.cat==='fruit')b.push(['manger','Manger']);b.push(['jeter','Jeter']);
@@ -1505,7 +1591,9 @@ corps.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)retu
   if(['copier','visiter','reprendre'].includes(b.dataset.a))return void actionCode(b);
   if(b.dataset.a==='tenue'){fermer();panneau('tenue');return}
   if(b.dataset.a==='createur'){fermer();creerPerso();return}
-  if(b.dataset.ami)return void actionAmi(b);
+  if(b.dataset.ami)return void actionAmi(b);if(b.dataset.msg)return void actionMsg(b);
+  if(b.dataset.a==='cons'){S.cons=conseilsActifs()?0:1;dessine();return garde()}
+  if(b.dataset.a==='revoir'){S.tuto={};pasFaits=0;S.cons=1;tConseil=1;fermer();note('Les conseils vont revenir au fil du jeu.');return garde()}
   if(b.dataset.aller!==undefined){if(visite)return;const k=b.dataset.aller;fermer();if(k)guider(k);else finGuide();return}
   if(b.dataset.a==='bonus')return valideBonus();
   if(b.dataset.monter){const k=b.dataset.monter,d=monte===k;fermer();if(d)descendre();else monter(k);return}
@@ -1804,7 +1892,7 @@ function majCiel(dt){const h=(finPan&&quoi==='createur'?660:S?S.min:600)/60,i=ma
 
 /* ───────── Affichage ───────── */
 let hudT=null;
-function majHud(){if(!S||!enJeu)return;const m=floor(S.min/10)*10,t=`${String(floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`;$('#hh').textContent=t;$('#jj').textContent=`Jour ${S.jour}, ${SAISONS[saison].n}`;$('#argent').textContent=fmt(S.arg);const b=BUTS[S.but];$('#but').hidden=!b&&!visite;if(visite)$('#but').textContent='Tu visites l\'île de '+S.nom;else if(service){$('#but').hidden=false;$('#but').textContent='Boutique ouverte : '+max(0,floor(service.t))+' s\nVentes : '+service.n+' · '+fmt(service.g)}else{const L=[];if(b)L.push('Objectif : '+b[0]);if(Q()&&!S.hq&&(S.qu||S.jour>1||S.but>2))L.push('Histoire : '+texteQuete());$('#but').hidden=!L.length;$('#but').textContent=L.join('\n')}}
+function majHud(){if(!S||!enJeu)return;const m=floor(S.min/10)*10,t=`${String(floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`;$('#hh').textContent=t;$('#jj').textContent=`Jour ${S.jour}, ${SAISONS[saison].n}`;$('#argent').textContent=fmt(S.arg);const b=BUTS[S.but];$('#but').hidden=!b&&!visite;if(visite)$('#but').textContent='Tu visites l\'île de '+S.nom;else if(service){$('#but').hidden=false;$('#but').textContent='Boutique ouverte : '+max(0,floor(service.t))+' s\nVentes : '+service.n+' · '+fmt(service.g)}else{const L=[];if(b)L.push('Objectif : '+b[0]);if(Q()&&!S.hq&&(S.qu||S.jour>1||S.but>2))L.push('Histoire : '+texteQuete());if(S.mj&&S.mj.j===S.jour&&S.but>=1){const n=S.mj.l.filter(m=>m.f).length;if(n<3)L.push('Missions du jour : '+n+' sur 3')}$('#but').hidden=!L.length;$('#but').textContent=L.join('\n')}}
 const touche=(m,c)=>pad.actif?`<kbd class="m ${m}">${m}</kbd>`:`<kbd>${c}</kbd>`;
 /* propose l'outil utile à cet endroit : [numéro d'outil, texte] */
 function conseil(){
@@ -1851,7 +1939,7 @@ const FEUILLES=[['#ffd23f','#ffe88a','#ffffff'],['#ff7a2c','#ffb52e','#5a4a50'],
 function annonceIle(nom,sous){carton(nom||ZONES[zone].n,sous);musiqueArrivee(zone);petales(FEUILLES[zone],22,5)}
 /* première arrivée : traversée, survol, accostage, portrait */
 function passer(){if(cine&&!cine.stop){cine.stop=true;$('#passer').hidden=true}}
-$('#passer').onclick=passer;$('#bVeh').onclick=e=>{e.currentTarget.blur();basculeVeh()};corps.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='bonus'){e.preventDefault();valideBonus()}if(e.key==='Enter'&&e.target.id==='codeAmi'){e.preventDefault();corps.querySelector('[data-ami=ajoute]').click()}});
+$('#passer').onclick=passer;$('#bVeh').onclick=e=>{e.currentTarget.blur();basculeVeh()};corps.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='bonus'){e.preventDefault();valideBonus()}if(e.key==='Enter'&&e.target.id==='codeAmi'){e.preventDefault();corps.querySelector('[data-ami=ajoute]').click()}if(e.key==='Enter'&&e.target.id==='msgTxt'){e.preventDefault();envoieMsg(e.target.value)}});
 async function grandeArrivee(){
   const q=ZONES[0].q,g=parId('gasp'),barna=parId('barna'),b=barque.position,noir=o=>$('#noir').style.opacity=o,corpsB=document.body.classList,T=ARRIVEE.duree(0,true)*1000;
   const foule=[['barna',-.1,-1.5],['moka',-2.7,-1.3],['bisco',3.6,-1.7],['nouga',-4.1,-2.1]].map(([id,dx,dz])=>{const v=parId(id),o={v,x:v.x,z:v.z};v.x=q.x+dx;v.z=q.z0+dz;v.a=v.va=0;v.but=null;v.salut=true;return o});
@@ -1907,7 +1995,7 @@ function avance(dt){
     if(peche)moi.bd.rotation.x=-1.05-(peche.e==='combat'?sin(uT.value*(peche.tire?26:9))*.12+.2:0);
     moi.rotation.x=moi.rotation.z=0;if(couche){moi.position.set(couche.x,couche.y,couche.z);moi.rotation.set(-PI/2,0,couche.cote?PI/2:0);moi.main.visible=false}
     if(embarque||nav)moi.position.y=EAU+1.06+(nav?sin(uT.value*2)*.03:0)}
-  if(moi)poseVeh(dt);majBoutonVeh();majMoteur();majGuide(dt);majMini(dt);
+  if(moi)poseVeh(dt);majBoutonVeh();majMoteur();majGuide(dt);majMini(dt);majConseils(dt);
   if(secousse){secousse.t-=dt;if(secousse.o)secousse.o.rotation.z=secousse.t>0?sin(secousse.t*50)*.06:0;if(secousse.t<=0)secousse=null}
   if(S&&enJeu){majService(dt);majPeche(dt);majFaune(dt);majChances(dt);majCombat()}
   majConv(dt);
@@ -2016,7 +2104,7 @@ function jouer(nouveau,sansVerif){
   habiller(S);batirInt();prendreOutil(0);if(S.zr){const z=S.zr;delete S.zr;allerZone(z)}
   if(nouveau){J.x=LIEUX.maison.x+.2;J.z=LIEUX.maison.z+4;J.a=0}else{interieur=!!S.int;J.x=S.px;J.z=S.pz;if(!interieur&&eauEn(J.x,J.z)){const q=ZONES[zone].q;J.x=q.x;J.z=q.z0+3}}
   nav=null;voirBateau();arriveeTouristes();
-  enJeu=true;verifBut();garde();envoiA=performance.now()-60000;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}if(!nouveau&&!sansVerif)verifieLigne();
+  enJeu=true;missionsDuJour();verifBut();garde();tBell=0;envoiA=performance.now()-60000;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}if(!nouveau&&!sansVerif)verifieLigne();
   if(nouveau)grandeArrivee();
   else if(!visite){annonceIle('','Jour '+S.jour+', '+SAISONS[zone?floor((S.jour-1)/4)%4:saison].n);if(!interieur&&!calme){planP.set(J.x-6,24,J.z+27);planL.set(J.x,2,J.z-6);planV=1;planD=3.2}}}
 const partie=(p=>p&&versMain(p,true))(charge());
@@ -2036,7 +2124,7 @@ try{
   $('#etat').textContent=partie?`${S.nom}, l'île t'attend : jour ${S.jour}.`:'Choisis ton prénom. Tu feras ton portrait en arrivant.';$('#continuer').hidden=!partie;$('#nouveau').disabled=$('#aCode').disabled=false;if(partie){$('#nouveau').classList.remove('go');$('#nouveau').textContent='Nouvelle partie'}
   requestAnimationFrame(boucle);
 }catch(e){$('#etat').textContent='Le jeu n\'a pas pu démarrer. Recharge la page.';console.error(e)}
-window.ileMimosa={set tJeu(v){tJeu=v},ENLIGNE,envoieIle,guider,trajet,reperes,get guide(){return guide},monter,descendre,basculeVeh,PONTS,ROUTE,dChemin,get vit(){return vit},get monte(){return monte},voix,babille,reveilleSon,get muet(){return muet},ouvre,creerPerso,portrait,passer,PERSONNAGE,COIFFES,FAMILLES,habiller,get cine(){return cine},get air(){return air},pistes,canaux,get AC(){return AC},allerZone,voyager,ZONES,haut,parts,faveur,poissonsIci,ouverte,passeTemps,get zone(){return zone},get combat(){return peche},get service(){return service},get nav(){return nav},touristes,paye,embarquer,voirBateau,produitsDe,set doigt(v){doigt=v},I,codeIle,lireCode,get visite(){return visite},get idee(){return idee},lancerConv,finConv,migre,chapitre,get conv(){return conv},LIEUX,cote,gene,get S(){return S},J,T,faune,ombres,tous,agir,avance,prendreOutil,panneau,fermer,brandir,nouveauJour,rendu:()=>R.render(scene,cam),get etat(){return{occupe,interieur,peche,but:but&&but[0],dial:dial&&dial.txt,appels:R.info.render.calls,tri:R.info.render.triangles}}};
+window.ileMimosa={CONSEILS,MISSIONS,montreConseil,releve,ouvreConv,stat,get conseil(){return conseil_},get bells(){return bells},get fil(){return fil},set tJeu(v){tJeu=v},ENLIGNE,envoieIle,guider,trajet,reperes,get guide(){return guide},monter,descendre,basculeVeh,PONTS,ROUTE,dChemin,get vit(){return vit},get monte(){return monte},voix,babille,reveilleSon,get muet(){return muet},ouvre,creerPerso,portrait,passer,PERSONNAGE,COIFFES,FAMILLES,habiller,get cine(){return cine},get air(){return air},pistes,canaux,get AC(){return AC},allerZone,voyager,ZONES,haut,parts,faveur,poissonsIci,ouverte,passeTemps,get zone(){return zone},get combat(){return peche},get service(){return service},get nav(){return nav},touristes,paye,embarquer,voirBateau,produitsDe,set doigt(v){doigt=v},I,codeIle,lireCode,get visite(){return visite},get idee(){return idee},lancerConv,finConv,migre,chapitre,get conv(){return conv},LIEUX,cote,gene,get S(){return S},J,T,faune,ombres,tous,agir,avance,prendreOutil,panneau,fermer,brandir,nouveauJour,rendu:()=>R.render(scene,cam),get etat(){return{occupe,interieur,peche,but:but&&but[0],dial:dial&&dial.txt,appels:R.info.render.calls,tri:R.info.render.triangles}}};
 }
 </script>
 </body>

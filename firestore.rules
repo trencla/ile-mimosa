@@ -1,9 +1,15 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{db}/documents {
+    function moi() { return request.auth != null; }
+    // Suis-je le propriétaire de l'île c, sur cet appareil ou sur un autre grâce à la clé personnelle ?
+    function possede(c) {
+      return moi() && (get(/databases/$(db)/documents/iles/$(c)).data.p == request.auth.uid
+        || exists(/databases/$(db)/documents/iles/$(c)/prive/$(request.auth.uid)));
+    }
+
     // Une île par code court. On la lit si on connaît le code, sans jamais pouvoir lister les autres.
     match /iles/{code} {
-      function moi() { return request.auth != null; }
       function proprio() {
         return moi() && (resource.data.p == request.auth.uid
           || exists(/databases/$(db)/documents/iles/$(code)/prive/$(request.auth.uid)));
@@ -22,7 +28,7 @@ service cloud.firestore {
       allow update: if proprio() && request.resource.data.p == resource.data.p && valide();
       allow delete: if proprio();
 
-      // Clé personnelle : écrite une fois, illisible par tous. La connaître donne accès à l'île depuis un autre appareil.
+      // Clé personnelle : écrite une fois, illisible par tous.
       match /prive/{id} {
         allow read, update, delete: if false;
         allow create: if moi() && request.resource.data.keys().hasOnly(['s'])
@@ -30,6 +36,29 @@ service cloud.firestore {
           && ((id == 'cle' && getAfter(/databases/$(db)/documents/iles/$(code)).data.p == request.auth.uid)
             || (id == request.auth.uid && request.resource.data.s == get(/databases/$(db)/documents/iles/$(code)/prive/cle).data.s));
       }
+
+      // Sonnette : « telle île t'a écrit ou t'a ajouté ». Seul le propriétaire la lit.
+      match /sonnette/{de} {
+        allow read, delete: if possede(code);
+        allow create, update: if de != code && possede(de) && exists(/databases/$(db)/documents/iles/$(code))
+          && request.resource.data.keys().hasOnly(['nom', 't']) && request.resource.data.t == request.time
+          && request.resource.data.nom is string && request.resource.data.nom.size() <= 12;
+      }
+    }
+
+    // Conversation entre deux îles, nommée par leurs deux codes : eux seuls la lisent et y écrivent.
+    match /convs/{id}/msgs/{m} {
+      function deux() { return id.matches('^[A-Z]{3}-[A-Z2-9]{4}_[A-Z]{3}-[A-Z2-9]{4}$'); }
+      function message() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['de', 'nom', 'txt', 'cad', 't']) && d.keys().hasAll(['de', 'nom', 'txt', 't'])
+          && d.nom is string && d.nom.size() <= 12 && d.txt is string && d.txt.size() <= 240
+          && d.get('cad', '') is string && d.get('cad', '').size() <= 20
+          && (d.txt.size() > 0 || d.get('cad', '').size() > 0) && d.t == request.time;
+      }
+      allow read: if deux() && (possede(id.split('_')[0]) || possede(id.split('_')[1]));
+      allow create: if deux() && request.resource.data.de in id.split('_') && possede(request.resource.data.de) && message();
+      allow update, delete: if false;
     }
   }
 }
