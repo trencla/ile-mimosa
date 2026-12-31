@@ -4,10 +4,12 @@
 <meta charset="utf-8">
 <title>Île Mimosa</title>
 <meta name="claude:search" content="Île Mimosa, a cozy 3D island life game in French, in the spirit of Animal Crossing. The player arrives by boat, creates a character (skin, eyes, hair, veils), explores a main island and three islets (volcano, snow, jungle), sails, fishes, runs a shop, visits a hair salon, decorates a house and befriends animal villagers with their own stories. Days, seasons and weather pass. Plays with keyboard, touch or a game controller, and saves in the browser.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Île Mimosa"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#8fd8ea">
+<link rel="manifest" href="appli.webmanifest"><link rel="apple-touch-icon" href="icones/icone-180.png"><link rel="icon" type="image/png" href="icones/icone-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@600;800&family=Nunito:wght@600;800&display=swap">
 <style>
-:root{--sun:#ffd23f;--ink:#123f45;--teal:#0f6d73;--deep:#0a4a50;--coral:#f2604c;--paper:#fffdf3;--soft:#e3f3ea}
+:root{--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--sh:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sun:#ffd23f;--ink:#123f45;--teal:#0f6d73;--deep:#0a4a50;--coral:#f2604c;--paper:#fffdf3;--soft:#e3f3ea}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;overflow:hidden;background:#8fd8ea;color:var(--ink);color-scheme:light;font:600 16px/1.45 Nunito,system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
@@ -168,6 +170,27 @@ kbd.A{background:#2e8540}kbd.B{background:#c9302c}kbd.X{background:#2466b8}kbd.Y
 #pan.creer .gr{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));margin-bottom:12px}#pan.creer .gr img{width:74px;height:74px}
 @media(max-aspect-ratio:4/5){#pan.creer{align-items:flex-end;padding:10px}#pan.creer>div{width:100%;height:52vh}#pan.creer header{padding:8px 16px 8px 22px}}
 @media(max-height:480px){#pan.creer header{display:none}}
+/* encoche et barre du bas des téléphones */
+#heure,#but{left:calc(16px + var(--sl))}#manche{left:calc(22px + var(--sl));bottom:calc(84px + var(--sb))}#droite,#mini{right:calc(16px + var(--sr))}#grosA{right:calc(24px + var(--sr));bottom:calc(100px + var(--sb))}#lVeh{right:calc(22px + var(--sr))}
+#heure,#droite{top:calc(14px + var(--sh))}#but{top:calc(88px + var(--sh))}#mini{top:calc(74px + var(--sh))}#outils{bottom:calc(14px + var(--sb))}#agir{bottom:calc(86px + var(--sb))}#dial{bottom:calc(22px + var(--sb))}
+#pan,#pan.creer,#pan.pause{padding:max(14px,var(--sh)) max(14px,var(--sr)) max(14px,var(--sb)) max(14px,var(--sl))}#titre{padding-left:max(6vw,16px,var(--sl))}
+/* téléphone couché : tout se resserre */
+@media(max-height:500px) and (orientation:landscape){
+ #heure{padding:5px 14px 6px;border-radius:16px;top:calc(8px + var(--sh))}#heure b{font-size:20px;display:inline-block;margin-right:8px}#heure span{font-size:13px}
+ #but{top:calc(48px + var(--sh));font-size:12.5px;line-height:1.25;max-width:min(236px,30vw);padding:6px 12px;border-radius:13px}
+ #droite{top:calc(8px + var(--sh))}#argent{font-size:16px;line-height:22px;padding:7px 14px}#droite #bMenu{font-size:17px;line-height:24px;padding:6px 18px;min-height:38px}
+ #mini{top:calc(52px + var(--sh));--m:clamp(100px,31vh,132px)}#mini span{font-size:12px}
+ #outils{bottom:calc(8px + var(--sb));gap:3px;padding:4px}#outils button{width:40px;height:40px;min-height:0}
+ #agir{bottom:calc(62px + var(--sb));max-width:46vw}#agir button{min-height:40px;padding:6px 15px;font-size:15px}
+ .tactile:not(.manette) #manche,#manche{left:calc(18px + var(--sl));bottom:calc(16px + var(--sb))}
+ #grosA{right:calc(18px + var(--sr));bottom:calc(18px + var(--sb))}#grosA button{width:78px;height:78px;font-size:17px}
+ .tactile:not(.manette) #lVeh,#lVeh{right:calc(108px + var(--sr));bottom:calc(18px + var(--sb))}#bVeh{min-height:44px;font-size:14px;padding:3px 13px 3px 6px}#bVeh img{width:34px;height:34px}
+ #dial{bottom:calc(10px + var(--sb));font-size:17px;padding:26px 28px 14px;min-height:96px;border-radius:32px 32px 32px 10px}#dial p{min-height:44px}#choix{margin-top:6px}#choix button{min-height:40px;padding:6px 14px}
+ .tactile:not(.manette) #combat,#combat{bottom:calc(66px + var(--sb))}.tactile:not(.manette) #chances,#chances{bottom:calc(108px + var(--sb))}
+ #pan header{padding:7px 10px 7px 20px}#pan h2{font-size:20px}#corps{padding:12px 18px 16px}.pied{padding:7px 14px}
+ #pan.creer #corps{padding-top:10px}#pan.creer .onglets{flex-wrap:nowrap;overflow-x:auto;touch-action:pan-x;scrollbar-width:none;margin-bottom:10px}#pan.creer .onglets button{flex:none;min-height:40px;padding:6px 12px}#pan.creer .pied button{min-height:40px;padding:6px 10px}
+ #titre{align-items:center}#titre h1{font-size:32px;padding:12px 22px 6px}#titre .c{padding:8px 22px 14px;gap:8px}
+ #carton{top:12%}#carton b{font-size:clamp(40px,17vh,70px)}.film .bande{height:6vh}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -206,6 +229,7 @@ kbd.A{background:#2e8540}kbd.B{background:#c9302c}kbd.X{background:#2466b8}kbd.Y
   <input type="text" id="nom" maxlength="12" placeholder="Ton prénom" aria-label="Ton prénom" autocomplete="off">
   <button type="button" id="aCode" disabled>J'ai un code d'île</button>
   <button class="go" id="nouveau" disabled>Débarquer sur l'île</button>
+  <p id="astuce" hidden></p>
  </div></form></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="histoires.js"></script>
@@ -1273,7 +1297,7 @@ function pageCreer(){const P=PERSONNAGE,t=tenueDe(S),
   noms=o=>Object.keys(o).map(i=>[i,o[i][0]]),vet=(k,L)=>'<div class="gr">'+Object.keys(L).filter(i=>!L[i][1]).map(i=>'<button data-tp="'+k+':'+i+'" class="'+(t[k]===i?'on':'')+'">'+img('t_'+k+'_'+i)+L[i][0]+'</button>').join('')+'</div>';
   let h='<div class="onglets">'+[['peau','Peau'],['yeux','Yeux'],['traits','Nez et bouche'],['cheveux','Cheveux'],['barbe','Barbe'],['tenue','Tenue']].map(([k,n])=>'<button data-onglet="'+k+'" aria-pressed="'+(onglet===k)+'" class="'+(onglet===k?'on':'')+'">'+n+'</button>').join('')+'</div>';
   if(onglet==='peau')h+=coul('peau','Couleur de peau',S.peau,P.PEAUX)+'<h3>Détails</h3>'+choix('mM',['aucun','taches','beaute'].map(i=>[i,MOTIFS[i][0]]),1);
-  if(onglet==='yeux')h+='<h3>Forme</h3>'+choix('yx',noms(P.YEUX),1)+coul('cY','Couleur des yeux',t.cY,P.IRIS)+'<h3>Sourcils</h3>'+choix('sc',noms(P.SOURCILS),1);
+  if(onglet==='yeux')h+=coul('cY','Couleur des yeux',t.cY,P.IRIS)+'<h3>Forme</h3>'+choix('yx',noms(P.YEUX),1)+'<h3>Sourcils</h3>'+choix('sc',noms(P.SOURCILS),1);
   if(onglet==='traits')h+='<h3>Nez</h3>'+choix('nz',noms(P.NEZ),1)+'<h3>Bouche</h3>'+choix('bc',noms(P.BOUCHES),1);
   if(onglet==='cheveux')h+=coul('ch','Couleur des cheveux',S.ch,P.TEINTS)+'<h3>Coiffure</h3><div class="onglets fin">'+[...Object.keys(FAMILLES),'couvrir'].map(f=>'<button data-famille="'+f+'" aria-pressed="'+(famille===f)+'" class="'+(famille===f?'on':'')+'">'+f[0].toUpperCase()+f.slice(1)+'</button>').join('')+'</div>'+
     (famille==='couvrir'?choix('chap',[['aucun','Cheveux visibles'],...P.CACHE.map(i=>[i,CHAPEAUX[i][0]])])+coul('cA','Couleur du tissu',t.cA,TEINTES):choix('coif',FAMILLES[famille].filter(i=>!COIFFES[i][2]||S.garde['coif_'+i]).map(i=>[i,COIFFES[i][0]]))+(famille==='autres'?'<p>D\'autres coupes un peu folles t\'attendent au salon de Frisette.</p>':''));
@@ -1342,6 +1366,8 @@ async function verifieLigne(){if(!ENLIGNE.code)return;conflit=true;let d;try{d=a
   if(c===0){try{const n=await lireCode(d.ile);await remplacePartie(n)}catch(e){note('Impossible de lire la partie en ligne.')}}conflit=false;envoieIle()}
 async function remplacePartie(d){await fondu(()=>{try{const v=localStorage.getItem(CLE);if(v)localStorage.setItem(CLE+'-avant',v)}catch(e){}
     S=d;zone=0;migre();enJeu=false;interieur=false;monterIle();jouer(false,true);cx=J.x+99});note('Bon retour, '+S.nom+' !')}
+const pleinPossible=()=>document.fullscreenEnabled||document.webkitFullscreenEnabled,enPlein=()=>document.fullscreenElement||document.webkitFullscreenElement;
+function pleinEcran(){const d=document,e=d.documentElement;try{const p=enPlein()?(d.exitFullscreen||d.webkitExitFullscreen).call(d):(e.requestFullscreen||e.webkitRequestFullscreen).call(e);p&&p.catch&&p.catch(()=>note('Plein écran refusé par le navigateur.'))}catch(x){note('Plein écran impossible ici.')}}
 const versionClaude=/claude/.test(location.hostname)||location.origin==='null'||(()=>{try{return window.top!==window.self}catch(e){return true}})();
 /* une partie gardée seulement par le navigateur peut disparaître : on propose de la mettre à l'abri en ligne */
 let tJeu=0,demande_=false,cleOuverte=false;
@@ -1421,7 +1447,7 @@ function dessine(){
     const Zn=(T,n)=>ZONES.map((Z,i)=>G(n+', '+Z.n,T.map(p=>p[0]).filter(k=>I[k].ile===i))).join('');h=Zn(PO,'Poissons')+Zn(IN,'Insectes')+G('Fossiles',FO.map(p=>p[0]))}
   if(quoi==='histoires')h=pageHistoires();
   if(quoi==='carte'){const px=(x,z)=>`left:${(x/TAILLE+.5)*100}%;top:${(z/TAILLE+.5)*100}%`,m=interieur?LIEUX.maison:J;h=(visite||nav?'':'<p style="margin-top:0">Touche un lieu : un chemin de lumière te guidera.'+(guide?' <button data-aller="">Arrêter le guide</button>':'')+'</p><div class="gr">'+reperes().filter(o=>o.ic).map(o=>'<button data-aller="'+o.k+'" class="'+(guide&&guide.k===o.k?'on':'')+'">'+img(o.ic)+o.n+'</button>').join('')+'</div>')+`<div id="carte">${reperes().filter(o=>!['ponton','conv'].includes(o.k)).map(o=>`<button data-aller="${o.k}" class="${guide&&guide.k===o.k?'on':''}" style="${px(o.bx===undefined?o.x:o.bx,(o.bz===undefined?o.z:o.bz)+(LIEUX[o.k]&&LIEUX[o.k].m||0))}">${o.n}</button>`).join('')}<button data-aller="ponton" style="${px(ZONES[zone].q.x,ZONES[zone].q.z1)}">Ponton</button>${conv&&conv.s?`<button data-aller="conv" class="on" style="${px(conv.x,conv.z-4)}">Discussion</button>`:""}<span class="moi" style="${px(m.x,m.z+4)}">Toi</span></div>`;}
-  if(quoi==='menu')h=`<p style="margin-top:0"><button data-a="son" class="go">${S.son?'Couper le son':'Remettre le son'}</button> <button data-a="vm">Musique : ${NIVEAUX[volume('vm')]}</button> <button data-a="va">Ambiance : ${NIVEAUX[volume('va')]}</button> <button data-a="vv">Voix : ${NIVEAUX[volume('vv')]}</button> <button data-a="mc">Mini-carte : ${MODES_MINI[modeMini()]}</button> <button data-a="testson">Tester le son</button> <button data-a="amis">Mes amis et visites</button> <button data-a="hist">${S.hq?'Afficher':'Masquer'} l'histoire</button> <button data-a="titre">Écran titre</button></p><h3>Commandes</h3><p>Se déplacer : flèches ou ZQSD. Courir : Maj.<br>Agir, parler, utiliser l'outil : Espace.<br>Choisir un outil : touches 1 à 6. Sac : B. Garde-robe : T. Histoires : H. Carte : M.<br>Monter sur ton véhicule ou en descendre : V.<br>Ouvrir le menu : Y ou Échap, puis flèches et Entrée.<br>Sur téléphone : manette à gauche, bouton Action à droite.</p><h3>Manette : ${pad.bloque?'bloquée par cette page':pad.la?'connectée':'aucune détectée'}</h3><p>${pad.la?'':'Branche-la, clique dans le jeu, puis appuie sur un de ses boutons.<br>'}Stick gauche ou croix : se déplacer. Stick à fond ou RT : courir.<br>A : agir, parler, valider. B : véhicule dehors, retour dans les menus.<br>LB et RB : changer d'outil. LT : prendre l'outil proposé.<br>X : sac. Y ou Menu : le menu. View : carte.<br>Dans les menus : stick ou croix pour choisir, stick droit pour défiler.</p><h3>Bon à savoir</h3><p>Une journée dure environ douze minutes, une saison quatre jours. Dors dans ton lit pour passer au lendemain. La partie est enregistrée toute seule dans ce navigateur.</p><p>Musique et ambiance de l'île créées avec Eleven Music et ElevenLabs (elevenlabs.io).</p><h3>Amitiés</h3>${GENS.map(v=>`<div class="li"><span><b>${v.n}</b>${S.am[v.id]===undefined?'Pas encore rencontré':`Amitié ${floor(S.am[v.id])} sur 10`}</span></div>`).join('')}`;
+  if(quoi==='menu')h=`<p style="margin-top:0"><button data-a="son" class="go">${S.son?'Couper le son':'Remettre le son'}</button> <button data-a="vm">Musique : ${NIVEAUX[volume('vm')]}</button> <button data-a="va">Ambiance : ${NIVEAUX[volume('va')]}</button> <button data-a="vv">Voix : ${NIVEAUX[volume('vv')]}</button> <button data-a="mc">Mini-carte : ${MODES_MINI[modeMini()]}</button> ${pleinPossible()?'<button data-a="plein">'+(enPlein()?'Quitter le plein écran':'Plein écran')+'</button> ':''}<button data-a="testson">Tester le son</button> <button data-a="amis">Mes amis et visites</button> <button data-a="hist">${S.hq?'Afficher':'Masquer'} l'histoire</button> <button data-a="titre">Écran titre</button></p><h3>Commandes</h3><p>Se déplacer : flèches ou ZQSD. Courir : Maj.<br>Agir, parler, utiliser l'outil : Espace.<br>Choisir un outil : touches 1 à 6. Sac : B. Garde-robe : T. Histoires : H. Carte : M.<br>Monter sur ton véhicule ou en descendre : V.<br>Ouvrir le menu : Y ou Échap, puis flèches et Entrée.<br>Sur téléphone : manette à gauche, bouton Action à droite.</p><h3>Manette : ${pad.bloque?'bloquée par cette page':pad.la?'connectée':'aucune détectée'}</h3><p>${pad.la?'':'Branche-la, clique dans le jeu, puis appuie sur un de ses boutons.<br>'}Stick gauche ou croix : se déplacer. Stick à fond ou RT : courir.<br>A : agir, parler, valider. B : véhicule dehors, retour dans les menus.<br>LB et RB : changer d'outil. LT : prendre l'outil proposé.<br>X : sac. Y ou Menu : le menu. View : carte.<br>Dans les menus : stick ou croix pour choisir, stick droit pour défiler.</p><h3>Bon à savoir</h3><p>Une journée dure environ douze minutes, une saison quatre jours. Dors dans ton lit pour passer au lendemain. La partie est enregistrée toute seule dans ce navigateur.</p><p>Musique et ambiance de l'île créées avec Eleven Music et ElevenLabs (elevenlabs.io).</p><h3>Amitiés</h3>${GENS.map(v=>`<div class="li"><span><b>${v.n}</b>${S.am[v.id]===undefined?'Pas encore rencontré':`Amitié ${floor(S.am[v.id])} sur 10`}</span></div>`).join('')}`;
   corps.innerHTML=h;
   if(quoi==='createur'){const v=fileMines.length;fileMines=[...corps.querySelectorAll('[data-mine]')].filter(e=>{const [k,x]=e.dataset.mine.split(':'),t={...tenueDe(S),[k]:x};if(k==='coif'&&PERSONNAGE.CACHE.includes(t.chap))t.chap='aucun';const u=mines.get(memeTete(S,t)+(e.dataset.pres?'p':''));if(u)e.src=u;return!u});if(!v)requestAnimationFrame(dessineMines)}
   if(quoi==='code'&&enJeu)codeIle().then(c=>{const z=$('#monCode');if(z)z.value=c});
@@ -1452,6 +1478,7 @@ corps.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)retu
   if(b.dataset.tp){const [k,i]=b.dataset.tp.split(':');if(quoi==='createur'&&k==='coif'&&PERSONNAGE.CACHE.includes(tenueDe(S).chap))S.tenue={...tenueDe(S),chap:'aucun'};porter(k,i);return dessine()}
   if(b.dataset.achat){const k=b.dataset.achat;if(S.arg>=I[k].achat){paye(-I[k].achat);ajoute(k);son('perles');note(I[k].n+' : dans ton sac !')}return dessine()}
   if(b.dataset.craft){const [k,r]=RECETTES.find(r=>r[0]===b.dataset.craft);if(Object.entries(r).every(([m,n])=>nb(m)>=n)){for(const m in r)ote(m,r[m]);ajoute(k,I[k].lot||1);son('gagne');note('Fabriqué : '+I[k].n);stat('craft')}return dessine()}
+  if(b.dataset.a==='plein'){pleinEcran();setTimeout(()=>finPan&&quoi==='menu'&&dessine(),500);return}
   if(b.dataset.a==='mc'){S.mc=(modeMini()+1)%3;dessine();return garde()}
   if(b.dataset.a==='testson'){demarreSon();setTimeout(()=>{const m=!S.son?'Le son est coupé dans les options du jeu.':AC&&AC.state==='running'?'Le jeu envoie bien du son. Si tu n\'entends rien, monte le volume de l\'appareil.':'Le son est bloqué par l\'appareil. Touche encore une fois ce bouton.';note(m);son('gagne');setTimeout(()=>babille('Coucou, tu m\'entends ?',70),550)},400);return}
   if(['vm','va','vv'].includes(b.dataset.a)){if(b.dataset.a==='vv')setTimeout(()=>babille('Comme ça ?',66),60);S[b.dataset.a]=(volume(b.dataset.a)+2)%3;if(b.dataset.a==='vm')coupeArrivee();majAudio();dessine();return garde()}
@@ -1857,7 +1884,8 @@ function avance(dt){
   majMouettes();
   const s=.05,sx=Math.round(cx/s)*s,sz=Math.round(cz/s)*s;soleil.position.set(sx-12,30,sz+13);soleil.target.position.set(sx,0,sz-5);
   monde.visible=!interieur;dedans.visible=interieur;
-  for(const o of decor)o.visible=o.ile===zone&&abs(o.position.x-cx)<36&&o.position.z-cz>-46&&o.position.z-cz<17;
+  const portrait_=finPan&&quoi==='createur';/* rien ne doit cacher le portrait */
+  for(const o of decor)o.visible=!(portrait_&&o.position.z>J.z+.3&&o.position.z<J.z+11&&abs(o.position.x-J.x)<6)&&o.ile===zone&&abs(o.position.x-cx)<36&&o.position.z-cz>-46&&o.position.z-cz<17;
   for(const o of decor)if(o.large&&o.visible){const cache1=(x,z,l)=>{const dz=o.position.z-z;return dz>.3&&dz<o.prof&&abs(o.position.x-x)<o.large+l},c=enJeu&&!interieur&&(cache1(J.x,J.z,0)||!!scn&&cache1(scn.x,scn.z-.3,1.3));if(c!==!!o.fan){o.fan=c;o.children.forEach(m=>{if(m.material!==VITRE)m.material=c?FANTOME:MAT})}}
 }
 let av=0;function boucle(t){requestAnimationFrame(boucle);const dt=min(.05,(t-av)/1000||0);av=t;majPad(dt);avance(dt);R.render(scene,cam);
@@ -1954,6 +1982,10 @@ const partie=(p=>p&&versMain(p,true))(charge());
 $('#depart').addEventListener('submit',e=>{e.preventDefault();const b=$('#nouveau');
   if(partie&&!b.dataset.sur){b.dataset.sur=1;b.textContent='Effacer l\'ancienne partie et recommencer';return}
   S=neuf({nom:$('#nom').value.trim()||'Camille',...allure});S.tenue=allure.tenue?{...allure.tenue}:null;solides.splice(0,solides.length,...solides.filter(s=>s.fixe));creerMonde();nouveauJour(true);jouer(true)});
+/* plein écran : un bouton là où le navigateur le permet, sinon l'appli de l'écran d'accueil */
+const enAppli=navigator.standalone||matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches;
+if(!enAppli&&!versionClaude&&/iPhone|iPod/.test(navigator.userAgent)){$('#astuce').hidden=false;$('#astuce').textContent='Plein écran : touche Partager, puis « Sur l\'écran d\'accueil ».'}
+if(enAppli&&!partie&&IOS){$('#astuce').hidden=false;$('#astuce').textContent='Tu avais déjà une île dans Safari ? Touche « J\'ai un code d\'île » et colle ta clé personnelle.'}
 $('#aCode').onclick=()=>panneau('code');
 $('#continuer').onclick=()=>{S=partie;jouer(false)};
 try{

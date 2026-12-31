@@ -58,7 +58,7 @@ const COIFFURES={
 
 /* yeux : [nom, largeur, hauteur, inclinaison] */
 const YEUX={ronds:['Ronds',.11,.17,0],grands:['Grands',.145,.205,0],amande:['En amande',.165,.125,.26],fins:['Fins',.175,.085,.16],doux:['Doux',.15,.13,-.24],rieurs:['Rieurs',0,0,0]};
-const IRIS=[['#1d1a24','noir'],['#4a2a18','brun foncé'],['#7d4a24','brun'],['#a8743a','noisette'],['#c8902e','ambre'],['#4f8a4a','vert'],['#3f86c0','bleu'],['#7f97a3','gris']];
+const IRIS=[['#1d1a24','noir'],['#5a3420','brun foncé'],['#8a5228','brun'],['#a8743a','noisette'],['#c8902e','ambre'],['#4f8a4a','vert'],['#8fb84a','vert clair'],['#2fa39a','turquoise'],['#3f86c0','bleu'],['#6fb7ea','bleu clair'],['#7f97a3','gris'],['#8a5ac0','violet']];
 const SOURCILS={aucun:['Sans',()=>[]],fins:['Fins',c=>S2(s=>[['s',c,s*.2,.135,.425,.17,.035,.05,-.1,s*.35,s*.1]])],epais:['Épais',c=>S2(s=>[['s',c,s*.2,.14,.425,.2,.065,.06,-.1,s*.35,s*.12]])],arques:['Arqués',c=>S2(s=>[['s',c,s*.155,.15,.435,.11,.04,.05,-.1,s*.2,s*.35],['s',c,s*.245,.147,.405,.12,.038,.05,-.1,s*.5,-s*.4]])],droits:['Droits',c=>S2(s=>[['b',c,s*.2,.13,.425,.17,.045,.05,-.1,s*.35,0]])]};
 const NEZ={petit:['Petit',c=>[['s',c,0,-.09,.46,.1,.08,.08]]],rond:['Rond',c=>[['s',c,0,-.09,.46,.14,.125,.12]]],large:['Large',c=>[['s',c,0,-.085,.46,.13,.11,.11],...S2(s=>[['s',c,s*.065,-.105,.45,.1,.085,.09]])]],long:['Long',c=>[['s',c,0,-.045,.45,.085,.2,.1,-.15],['s',c,0,-.115,.47,.105,.09,.1]]],busque:['Busqué',c=>[['s',c,0,-.02,.46,.085,.14,.12],['s',c,0,-.09,.47,.1,.13,.13],...S2(s=>[['s',c,s*.045,-.125,.45,.07,.055,.07]])]],retrousse:['Retroussé',c=>[['s',c,0,-.085,.47,.1,.09,.11,-.5],...S2(s=>[['s',c,s*.045,-.1,.45,.065,.055,.07]])]]};
 const BOUCHES={discrete:['Discrète',(c,m)=>[['s',c,0,-.22,.41,m?.16:.13,m?.055:.035,.05]]],
@@ -80,10 +80,15 @@ const DETAILS={rousseurs:'Taches de rousseur',beaute:'Grain de beauté'};
 function visage(peau,ch,t){const y=YEUX[t.yx]||YEUX.ronds,ir=t.cY||'#1d1a24',noir='#1d1a24',L=[];
  for(const s of[1,-1]){
   if(t.yx==='rieurs')for(let i=0;i<5;i++){const u=(i-2)/2;L.push(['s',noir,s*.19+u*.07,.025-.05*u*u,.435-.012*abs(u),.066,.032,.05,0,0,-u*.75])}
-  else{const [,w,h,a]=y;L.push(['s',noir,s*.19,-.02,.43,w,h,.07,0,0,s*a]);
-   if(ir!==noir){const m=Math.min(w*.74,h*.82);L.push(['s',ir,s*.19,-.025,.445,m,Math.min(h*.8,m*1.25),.055],['s',noir,s*.19,-.025,.455,m*.62,m*.74,.045])}
+  else if(ir===noir){const [,w,h,a]=y;L.push(['s',noir,s*.19,-.02,.43,w,h,.07,0,0,s*a]);
    if(a)L.push(['s',noir,s*(.19+w*.44*Math.cos(a)),-.02+w*.5*sin(a)+.012,.405,.06,.028,.05,0,s*.5,s*(a+.3)]);
    L.push(['s','#ffffff',s*.19+.02,-.02+h*.26,.46,.036,Math.min(.05,h*.4),.03])}
+  /* yeux de couleur : blanc de l'œil, trait de cils au-dessus, iris clair en bas, pupille et deux reflets */
+  else{const [,w0,h,a]=y,w=w0*1.32,q=Math.min(w*.74,h*.86),v=Math.min(h*.96,q*1.22),X=s*.19,Y=-.02;
+   L.push(['s','#2a2028',X,Y+.016,.421,w*1.08,h*1.06,.062,0,s*.22,s*a],['s','#ffffff',X,Y,.427,w,h,.06,0,s*.22,s*a],
+    ['s','#2a2028',X+s*w*.5*Math.cos(a),Y+w*.5*sin(a)+h*.14,.398,.062,.026,.05,0,s*.5,s*(a+.45)],
+    ['s',mel(ir,'#1d1a24',.38),X,Y,.438,q,v,.054],['s',ir,X,Y-v*.05,.443,q*.84,v*.82,.05],['s',mel(ir,'#ffffff',.38),X,Y-v*.22,.449,q*.56,v*.36,.042],['s','#17141c',X,Y+v*.03,.4505,q*.44,v*.46,.044],
+    ['s','#ffffff',X+q*.17,Y+v*.23,.466,q*.3,v*.27,.024],['s','#ffffff',X-q*.2,Y-v*.2,.463,q*.13,v*.12,.02])}
   L.push(['s',t.mJ||mel(peau,'#ff6a6a',.32),s*.33,-.18,.35,t.mJ?.19:.14,t.mJ?.11:.08,.06])}
  const sc=ch==='#fff8ea'?'#b9b2a4':mel(ch,'#1d1a24',.3);
  L.push(...(NEZ[t.nz]||NEZ.petit)[1](mel(peau,'#8a2f1c',.13)),...(BOUCHES[t.bc]||BOUCHES.discrete)[1](t.mL||mel(peau,'#9c2836',.55),!!t.mL),...(SOURCILS[t.sc]||SOURCILS.aucun)[1](sc),...(BARBES[t.bb]||BARBES.aucune)[1](ch,peau));
