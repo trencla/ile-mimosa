@@ -70,10 +70,19 @@ const BOUCHES={discrete:['Discrète',(c,m)=>[['s',c,0,-.22,.41,m?.16:.13,m?.055:
 const machoire=(c,w,tx)=>N(13,i=>{const a=(i-6)*.235,h=-.9+.1*abs(i-6);return[boule(c,[.49*cos(h)*sin(a),.94*.5*sin(h)-.02,.455*cos(h)*cos(a)],w,w,w,tx)]});
 const BARBES={aucune:['Sans',()=>[]],
  naissante:['Naissante',(c,p)=>machoire(mel(p,c,.38),.2,CREPU)],
- courte:['Courte',c=>[...machoire(c,.23,CREPU),...S2(s=>[['s',c,s*.07,-.165,.425,.14,.045,.05,0,0,-s*.25,CREPU]])]],
- pleine:['Pleine',c=>[...machoire(c,.28,CREPU),...N(5,i=>[boule(c,[(i-2)*.11,-.47,.27-.02*abs(i-2)],.24,.24,.24,CREPU)]),...S2(s=>[['s',c,s*.08,-.165,.43,.17,.065,.06,0,0,-s*.25,CREPU]])]],
+ collier:['Collier',c=>machoire(c,.15,CREPU)],
+ courte:['Courte',c=>machoire(c,.23,CREPU)],
+ pleine:['Pleine',c=>[...machoire(c,.28,CREPU),...N(5,i=>[boule(c,[(i-2)*.11,-.47,.27-.02*abs(i-2)],.24,.24,.24,CREPU)])]],
+ longue:['Longue',c=>[...machoire(c,.28,CREPU),...N(5,i=>[brin(c,[(i-2)*.12,-.42,.28-.02*abs(i-2)],[(i-2)*.05,-.78+.05*abs(i-2),.27],.2,CREPU)])]],
  bouc:['Bouc',c=>[['s',c,0,-.36,.33,.17,.18,.15,0,0,0,CREPU]]],
- moustache:['Moustache',c=>S2(s=>[['s',c,s*.075,-.165,.43,.17,.06,.06,0,0,-s*.25]])]};
+ mouche:['Mouche',c=>[['s',c,0,-.295,.385,.075,.07,.06,0,0,0,CREPU]]]};
+/* la moustache se choisit à part et va avec toutes les barbes */
+const MOUSTACHES={aucune:['Sans',()=>[]],
+ crayon:['Crayon',c=>S2(s=>[['s',c,s*.06,-.172,.432,.13,.022,.045,0,s*.2,-s*.14]])],
+ classique:['Classique',c=>S2(s=>[['s',c,s*.075,-.165,.43,.17,.06,.06,0,0,-s*.25]])],
+ fournie:['Fournie',c=>S2(s=>[['s',c,s*.07,-.16,.435,.18,.095,.08,0,0,-s*.2,CREPU],['s',c,s*.14,-.185,.41,.1,.07,.06,0,0,-s*.5,CREPU]])],
+ guidon:['En guidon',c=>S2(s=>suite(c,[[s*.01,-.16,.455],[s*.1,-.185,.445],[s*.18,-.165,.415],[s*.215,-.115,.4]],.055,0))],
+ tombante:['Tombante',c=>S2(s=>suite(c,[[s*.01,-.155,.455],[s*.1,-.175,.44],[s*.135,-.25,.405],[s*.14,-.33,.36]],.055,0))]};
 const DETAILS={rousseurs:'Taches de rousseur',beaute:'Grain de beauté'};
 
 /* yeux, joues, nez, bouche, sourcils, barbe */
@@ -95,7 +104,7 @@ function visage(peau,ch,t){const y=YEUX[t.yx]||YEUX.ronds,ir=t.cY||'#1d1a24',noi
     ['s','#ffffff',I+q*.16,Y+v*.17,.466,q*.27,v*.21,.024],['s','#ffffff',I-q*.17,Y-v*.2,.464,q*.12,v*.09,.018])}
   L.push(['s',t.mJ||mel(peau,'#ff6a6a',.32),s*.33,-.18,.35,t.mJ?.19:.14,t.mJ?.11:.08,.06])}
  const sc=ch==='#fff8ea'?'#b9b2a4':mel(ch,'#1d1a24',.3);
- L.push(...(NEZ[t.nz]||NEZ.petit)[1](mel(peau,'#8a2f1c',.13)),...(BOUCHES[t.bc]||BOUCHES.discrete)[1](t.mL||mel(peau,'#9c2836',.55),!!t.mL),...(SOURCILS[t.sc]||SOURCILS.aucun)[1](sc),...(BARBES[t.bb]||BARBES.aucune)[1](ch,peau));
+ L.push(...(NEZ[t.nz]||NEZ.petit)[1](mel(peau,'#8a2f1c',.13)),...(BOUCHES[t.bc]||BOUCHES.discrete)[1](t.mL||mel(peau,'#9c2836',.55),!!t.mL),...(SOURCILS[t.sc]||SOURCILS.aucun)[1](sc),...(BARBES[t.bb]||BARBES.aucune)[1](ch,peau),...(MOUSTACHES[t.ms]||MOUSTACHES.aucune)[1](ch,peau));
  return L}
 const tete=peau=>[['s',peau,0,0,0,1,.94,.92],['s',peau,.5,-.06,0,.15,.2,.14],['s',peau,-.5,-.06,0,.15,.2,.14]];
 /* base et mèche avant des coiffures d'origine */
@@ -110,5 +119,5 @@ const CACHE=['voile','foulard','turban'];
 const PEAUX=[['#ffe6d6','porcelaine'],['#ffdcc0','très claire'],['#f5c39a','claire'],['#f0cd9f','ivoire dorée'],['#e2b07e','miel'],['#d99a6c','dorée'],['#c28a58','olive'],['#a86a42','brune'],['#8b5434','noisette'],['#6f4229','foncée'],['#54301f','ébène'],['#3e2318','ébène profond']];
 const TEINTS=[['#2a2028','noir'],['#46291a','brun foncé'],['#6b3f22','brun'],['#91603a','châtain'],['#c9782e','roux'],['#a8432a','auburn'],['#f0c255','blond'],['#f6e0a8','blond clair'],['#a3a6ab','gris'],['#fff8ea','blanc'],['#e0569a','rose'],['#4c7bd0','bleu'],['#35ad9c','turquoise'],['#8a5ac0','violet'],['#c8322c','rouge']];
 /* apparence au hasard : chaque trait est tiré seul, tout se mélange */
-const hasard=libres=>{const p=L=>L[Math.floor(Math.random()*L.length)],k=o=>p(Object.keys(o));return{peau:p(PEAUX)[0],ch:p(TEINTS.slice(0,Math.random()<.85?9:15))[0],t:{coif:p(libres),yx:k(YEUX),cY:p(IRIS)[0],sc:p(['fins','epais','arques','droits']),nz:k(NEZ),bc:k(BOUCHES),bb:Math.random()<.2?p(['naissante','courte','pleine','bouc','moustache']):'aucune',mM:Math.random()<.2?p(Object.keys(DETAILS)):'aucun'}}};
-return{brin,COIFFURES,COUVRE,CACHE,YEUX,IRIS,SOURCILS,NEZ,BOUCHES,BARBES,DETAILS,PEAUX,TEINTS,visage,tete,base,meche,hasard,mel}})();
+const hasard=libres=>{const p=L=>L[Math.floor(Math.random()*L.length)],k=o=>p(Object.keys(o));return{peau:p(PEAUX)[0],ch:p(TEINTS.slice(0,Math.random()<.85?9:15))[0],t:{coif:p(libres),yx:k(YEUX),cY:p(IRIS)[0],sc:p(['fins','epais','arques','droits']),nz:k(NEZ),bc:k(BOUCHES),bb:Math.random()<.22?p(Object.keys(BARBES).slice(1)):'aucune',ms:Math.random()<.16?p(Object.keys(MOUSTACHES).slice(1)):'aucune',mM:Math.random()<.2?p(Object.keys(DETAILS)):'aucun'}}};
+return{brin,COIFFURES,COUVRE,CACHE,YEUX,IRIS,SOURCILS,NEZ,BOUCHES,BARBES,MOUSTACHES,DETAILS,PEAUX,TEINTS,visage,tete,base,meche,hasard,mel}})();

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Île Mimosa</title>
 <meta name="claude:search" content="Île Mimosa, a cozy 3D island life game in French, in the spirit of Animal Crossing. The player arrives by boat, creates a character (skin, eyes, hair, veils), explores a main island and three islets (volcano, snow, jungle), sails, fishes, runs a shop, visits a hair salon, decorates a house and befriends animal villagers with their own stories. Days, seasons and weather pass. Plays with keyboard, touch or a game controller, and saves in the browser.">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Île Mimosa"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#8fd8ea">
 <link rel="manifest" href="appli.webmanifest"><link rel="apple-touch-icon" href="icones/icone-180.png"><link rel="icon" type="image/png" href="icones/icone-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@600;800&family=Nunito:wght@600;800&display=swap">
@@ -311,11 +311,14 @@ const lampes=[[-4.5,4.1,8.5],[1.5,4.1,8.5],[-10,3.5,19]].map(p=>{const l=new THR
 const sonde=h=>{const e=document.createElement('div');e.style.cssText='position:fixed;top:0;left:0;width:0;visibility:hidden;pointer-events:none;'+h;document.documentElement.append(e);return e},sPage=sonde('bottom:0'),sVh=sonde('height:100vh'),appliIOS=!!navigator.standalone;
 const zoneH=()=>sPage.getBoundingClientRect().height||window['inner'+'Height'];
 function HE(){const h=zoneH(),w=innerWidth;if(!appliIOS)return window['inner'+'Height'];const a=min(screen.width,screen.height),b=max(screen.width,screen.height),plein=abs(w-(w<h?a:b))<2,e=max(window['inner'+'Height'],sVh.getBoundingClientRect().height,w<h?b:a);return plein&&e>h&&e-h<130?e:h}
-let vueForcee=false;
-function taille(){let d=appliIOS?HE()-zoneH():0;if(d>1&&!vueForcee){vueForcee=true;/* d'abord demander à iOS la bonne hauteur */const m=document.querySelector('meta[name=viewport]');m.content=m.content+',height=device-height';d=HE()-zoneH();setTimeout(taille,60)}
+let tailleVue='';
+function taille(){const d=appliIOS?HE()-zoneH():0;tailleVue=innerWidth+'|'+HE()+'|'+Math.round(d);
   const R_=document.documentElement.style;if(appliIOS)try{R_.background='rgb('+SAISONS[saison].h.join()+')'}catch(e){}
 R_.setProperty('--dec',(d>1?d:0)+'px');R_.setProperty('--fl',appliIOS&&innerWidth<HE()&&innerWidth<600?'16px':'0px');R.setSize(innerWidth,HE(),false);cam.aspect=innerWidth/HE();cam.fov=cam.aspect<.8?46:34;cam.updateProjectionMatrix()}
-addEventListener('resize',taille);taille();for(const t of[300,1200,3000])setTimeout(taille,t);addEventListener('orientationchange',()=>{if(vueForcee){vueForcee=false;const m=document.querySelector('meta[name=viewport]');m.content=m.content.replace(',height=device-height','')}setTimeout(taille,350);setTimeout(taille,900)});document.addEventListener('visibilitychange',()=>setTimeout(taille,300));
+addEventListener('resize',taille);taille();/* rotation, veille, retour dans l'appli, clavier : iOS annonce la bonne taille avec du retard, et parfois sans prévenir */
+const recale=()=>{scrollTo(0,0);for(const t of[0,120,400,900,1800])setTimeout(taille,t)};recale();for(const n of['orientationchange','pageshow','focus'])addEventListener(n,recale);document.addEventListener('visibilitychange',()=>{if(!document.hidden)recale()});document.addEventListener('focusout',()=>setTimeout(recale,60));
+if(window.visualViewport)visualViewport.addEventListener('resize',()=>{if(!/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName))recale()});setInterval(()=>{if(!document.hidden&&tailleVue!==innerWidth+'|'+HE()+'|'+Math.round(appliIOS?HE()-zoneH():0))taille()},700);
+for(const n of['gesturestart','gesturechange','dblclick'])document.addEventListener(n,e=>e.preventDefault(),{passive:false});
 const uF={value:0},uC={value:.0075},uT={value:0};
 const COURBE=`vec4 wp_=vec4(transformed,1.);
 #ifdef USE_INSTANCING
@@ -338,7 +341,7 @@ const courbe=(m,tex)=>{m.onBeforeCompile=s=>{s.uniforms.uF=uF;s.uniforms.uC=uC;
   if(tex==='objet')s.fragmentShader=MOTIF+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb*=motif(vO,vT);');
   if(tex==='sol')s.fragmentShader=BRUIT+s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
    {vec2 q=vUv*${TAILLE}.;vec3 c=diffuseColor.rgb;float herbe=smoothstep(.02,.12,c.g-c.r*.98)*(1.-smoothstep(.5,.62,c.b));float a=br(vec3(q.x*15.+3.*br(vec3(q*1.3,2.)),q.y*4.2,0.)),b=br(vec3(q*1.1,5.)),g=br(vec3(q*21.,1.));
-   diffuseColor.rgb*=mix(.86+.2*g+.1*b,.74+.34*smoothstep(.2,.85,a)+.2*b,clamp(herbe,0.,1.));}`)};return m};
+   diffuseColor.rgb*=mix(.86+.2*g+.1*b,.8+.12*smoothstep(.2,.85,a)+.16*b+.08*g,clamp(herbe,0.,1.));}`)};return m};
 const MAT=courbe(new THREE.MeshLambertMaterial({vertexColors:true}),'objet');
 const FANTOME=courbe(new THREE.MeshLambertMaterial({vertexColors:true,transparent:true,opacity:.38}),'objet');
 const LAVE=courbe(new THREE.MeshBasicMaterial({color:0xff7a2c})),LUEUR=courbe(new THREE.MeshBasicMaterial({color:0x5fe0c0}));
@@ -390,7 +393,12 @@ const gSol=new THREE.PlaneGeometry(TAILLE,TAILLE,264,264);gSol.rotateX(-PI/2);
 /* donne au sol et à l'eau la forme de la zone courante */
 function relief(){
   if(!basesZ[zone]){const b=basesZ[zone]=new Float32Array(N*N*2);for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=(i/N-.5)*TAILLE,z=(j/N-.5)*TAILLE;b[(j*N+i)*2]=haut(x,z);b[(j*N+i)*2+1]=cote(x,z)>2?dChemin(x,z):99}}
-  bases=basesZ[zone];for(let k=0;k<N*N;k++){hD[k*4]=clamp((bases[k*2]+3)/4*255,0,255);hD[k*4+3]=255}texH.needsUpdate=true;
+  bases=basesZ[zone];for(let k=0;k<N*N;k++){hD[k*4]=clamp((bases[k*2]+3)/4*255,0,255);hD[k*4+3]=255;hD[k*4+1]=bases[k*2]>-.03&&bases[k*2+1]>1.15?255:0}
+  /* canal vert : là où l'herbe pousse, donc ni sous les maisons, ni sur la place */
+  const vide=(x0,x1,z0,z1,r)=>{const g=v=>Math.round((v/TAILLE+.5)*N);for(let j=g(z0);j<=g(z1);j++)for(let i=g(x0);i<=g(x1);i++)if(!r||hypot((i/N-.5)*TAILLE-(x0+x1)/2,(j/N-.5)*TAILLE-(z0+z1)/2)<r)hD[(j*N+i)*4+1]=0},rond=(x,z,r)=>vide(x-r,x+r,z-r,z+r,r);
+  for(const k in LIEUX){const l=LIEUX[k];if((l.ile||0)!==zone||l.tour)continue;const w={musee:4.3,garage:3.5,commerce:3,boutique:3}[k]||2.3;vide(l.x-w,l.x+w,l.z-2,l.z+(k==='commerce'?4.8:2.6))}
+  if(!zone){rond(PLACE.x,PLACE.z,7);rond(ETABLI.x,ETABLI.z,1.4)}if(ZONES[zone].vol)rond(ZONES[zone].vol.x,ZONES[zone].vol.z,ZONES[zone].vol.r+1);
+  texH.needsUpdate=true;
   const p=gSol.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,haut(p.getX(i),p.getZ(i)));p.needsUpdate=true;gSol.computeVertexNormals()}
 relief();
 function peindreSol(s){
@@ -587,7 +595,7 @@ const img=id=>`<img alt="" src="${icone(id)}">`;
 
 /* ───────── État de la partie ───────── */
 const CLE='ile-mimosa-1';let S=null;
-const neuf=(o)=>({...o,jour:1,min:8*60,arg:500,inv:{armoire:1},tenue:null,garde:{},arbres:[],fleurs:[],objets:[],traces:[],rochers:[],poses:[],am:{},dem:{},don:{},vu:{},v:7,veh:{own:{},c:{},cur:''},codes:{},qu:0,rec:{},iles:{},vz:{},hist:{},chap:{},chj:{},maison:0,but:0,st:{},meteo:0,son:1,cad:{},lg:{}});
+const neuf=(o)=>({...o,jour:1,min:8*60,arg:500,inv:{armoire:1},tenue:null,garde:{},arbres:[],fleurs:[],objets:[],traces:[],rochers:[],poses:[],am:{},dem:{},don:{},vu:{},v:8,veh:{own:{},c:{},cur:''},codes:{},qu:0,rec:{},iles:{},vz:{},hist:{},chap:{},chj:{},maison:0,but:0,st:{},meteo:0,son:1,cad:{},lg:{}});
 let visite=false,maPartie=null,hote=null;
 const garde=()=>{if(S&&enJeu&&!visite){try{localStorage.setItem(CLE,JSON.stringify({...S,px:J.x,pz:J.z,int:interieur}))}catch(e){}}};
 const charge=()=>{try{return JSON.parse(localStorage.getItem(CLE))}catch(e){return null}};
@@ -747,8 +755,10 @@ const HAUTS={
  gala:['Costume de gala',2500,(c)=>({c:[...buste('#2b2f3a'),['b','#ffffff',0,.76,.18,.2,.36,.07,-.17],['s',c,.08,.92,.23,.14,.1,.07],['s',c,-.08,.92,.23,.14,.1,.07],['s',c,0,.92,.25,.06,.07,.06],...[.66,.76].map(y=>['s','#2b2f3a',0,y,.265-(y-.6)*.2,.04,.04,.03]),['s',c,-.17,.82,.19,.09,.09,.05],['b','#2b2f3a',.1,.3,-.24,.16,.3,.08,.15],['b','#2b2f3a',-.1,.3,-.24,.16,.3,.08,.15]],m:['#2b2f3a',.42,.21]})],
  pyjama:['Pyjama étoilé',900,(c)=>({c:[['v',c,0,.6,0,.72,.66,.6],['s',c,0,.9,0,.48,.2,.4],...pois('#ffe88a',18,.08).map(p=>(p[2]*=1.07,p[4]*=1.07,p)),['s','#ffffff',0,.95,.15,.32,.09,.14]],m:[c,.44,.24]})]};
 const TEINTES=[['#f2604c','corail'],['#ffb52e','jaune'],['#6cbf52','vert'],['#35ad9c','turquoise'],['#4c7bd0','bleu'],['#8a5ac0','violet'],['#e0569a','rose'],['#fff4dc','crème'],['#8a5a38','brun'],['#33363d','noir']];
-const tenueDe=o=>({haut:'tunique',chap:'aucun',acc:'aucun',coif:'chignon',cH:o.hab,cB:'#3c5a78',cS:'#7a4a30',cA:'#f2604c',mJ:'',mL:'',mY:'',mM:'aucun',cM:'#e0569a',me:'',yx:'ronds',cY:'#1d1a24',sc:'aucun',nz:'petit',bc:'discrete',bb:'aucune',...(o.tenue||{})});
-const TRAITS=[['yx',PERSONNAGE.YEUX],['sc',PERSONNAGE.SOURCILS],['nz',PERSONNAGE.NEZ],['bc',PERSONNAGE.BOUCHES],['bb',PERSONNAGE.BARBES]];
+const tenueDe=o=>({haut:'tunique',chap:'aucun',acc:'aucun',coif:'chignon',cH:o.hab,cB:'#3c5a78',cS:'#7a4a30',cA:'#f2604c',mJ:'',mL:'',mY:'',mM:'aucun',cM:'#e0569a',me:'',yx:'ronds',cY:'#1d1a24',sc:'aucun',nz:'petit',bc:'discrete',bb:'aucune',ms:'aucune',...(o.tenue||{})});
+const TRAITS=[['yx',PERSONNAGE.YEUX],['sc',PERSONNAGE.SOURCILS],['nz',PERSONNAGE.NEZ],['bc',PERSONNAGE.BOUCHES],['bb',PERSONNAGE.BARBES],['ms',PERSONNAGE.MOUSTACHES]];
+/* avant la version 8, la moustache faisait partie de la barbe */
+const separeBarbe=t=>{if(t&&typeof t==='object'&&!t.ms){if(t.bb==='moustache'){t.bb='aucune';t.ms='classique'}else if(t.bb==='courte'||t.bb==='pleine')t.ms='classique'}return t};
 /* tête complète : crâne, cheveux, visage. x : un chapeau est posé dessus */
 function teteDe(o,t){const P=PERSONNAGE,x=t.chap!=='aucun'&&t.chap!=='fleurs',n=P.COIFFURES[t.coif],sansMeche=['casquette','bonnet','grenouille'].includes(t.chap);let C=[],k=0;
   if(!P.CACHE.includes(t.chap)){C=n?n[1](o.ch,x,o.peau).filter(p=>!x||p[3]<.44):[...P.base(o.ch),...(sansMeche?[]:P.meche(o.ch)),...(COIFFES[t.coif]||COIFFES.chignon)[1](o.ch,x)];
@@ -874,16 +884,28 @@ function batirIlot(){const Z=ZONES[zone],F=fixes[zone],k=Object.keys(Z.lieux);ba
     if(zone===2)S1(mesh([['k','#bfe0f4',0,h*1.1,0,.8,h*2.5,.8,.08],['k','#a8cfe4',.45,h*.7,.15,.6,h*1.6,.6,0,0,-.35],['k','#e4f4ff',-.42,h*.6,.2,.55,h*1.4,.55,0,0,.38]]),x,z,.7);
     if(zone===3){const g=new THREE.Group();g.add(mesh([['v','#f3ead2',0,h,0,.8,h*2,.8],['s',i%2?'#e0569a':'#8a5ac0',0,h*2.05,0,2.7,1.3,2.7],['s','#f3ead2',0,h*1.9,0,2.3,.4,2.3]]));g.add(mesh(geo([...Array(7)].map((_,j)=>['s','#fff',.95*sin(j*.9),h*2.35-.1*(j%2),.95*cos(j*.9),.38,.26,.38])),LUEUR,false));g.large=1.4;g.prof=5;S1(g,x,z,.45)}});
 }
-/* touffes d'herbe, une série par zone */
-const touffes=[];
-function semer(){const z=zone;if(z===2)return;if(!touffes[z]){const c=['#5fb04a','#c9573c','','#2f8f4a'][z],n0=z===3?520:z?260:640,M=touffes[z]=new THREE.InstancedMesh(geo([-.1,0,.1].map(x=>['k',c,x,.12,abs(x),.08,z===3?.44:.3,.04,0,0,-x*3])),MAT,n0);M.frustumCulled=false;M.receiveShadow=true;monde.add(M);
-  const m=new THREE.Matrix4();let n=0;for(let e=0;n<n0&&e<9000;e++){const x=rnd(-50,50),w=rnd(-50,50);if(cote(x,w)<7.5||haut(x,w)<-.05||dChemin(x,w)<1.3||!z&&hypot(x-PLACE.x,w-PLACE.z)<7||fixes[z].some(q=>q.r&&hypot(x-q.x,w-q.z)<q.r))continue;const s=rnd(.7,1.3);m.makeScale(s,s,s);m.setPosition(x,0,w);M.setMatrixAt(n++,m)}M.count=n}}
+/* herbe : un tapis de touffes qui suit la caméra. Chaque touffe garde sa place dans le monde,
+   ondule avec le vent et s'écarte sous les pas. La carte texH dit où elle a le droit de pousser */
+const NH=2600,uH={o:{value:new THREE.Vector2()},j:{value:new THREE.Vector2()},a:{value:new THREE.Color()},b:{value:new THREE.Color()},l:{value:1}};
+const herbe=(()=>{const g=new THREE.InstancedBufferGeometry(),P=[],Nn=[];
+  for(let i=0;i<6;i++){const a=i*2.4,r=i?.09+.035*(i%3):0,x=r*cos(a),z=r*sin(a),l=.036,h=[1,.8,.68,.9,.6,.74][i],c=cos(a+.9)*l,d=sin(a+.9)*l,px=x*2.1,pz=z*2.1,A=[x-c,0,z-d],B=[x+c,0,z+d],C=[x*1.35+c*.72,h*.55,z*1.35+d*.72],D=[x*1.35-c*.72,h*.55,z*1.35-d*.72],E=[px,h,pz];
+    for(const t of[[A,B,C],[A,C,D],[D,C,E],[B,A,C],[C,A,D],[C,D,E]])for(const v of t){P.push(...v);Nn.push(x*.8,1,z*.8+.25)}}
+  g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(Nn,3));
+  g.setAttribute('aP',new THREE.InstancedBufferAttribute(new Float32Array(NH*3).map(()=>Math.random()),3));g.instanceCount=NH;
+  const m=new THREE.MeshLambertMaterial();m.onBeforeCompile=s=>{Object.assign(s.uniforms,{uF,uC,uT,hT:{value:texH},gO:uH.o,gJ:uH.j,gA:uH.a,gB:uH.b,gL:uH.l});
+    s.vertexShader='uniform float uF,uC,uT,gL;uniform sampler2D hT;uniform vec2 gO,gJ;attribute vec3 aP;varying float vG,vR;\n'+s.vertexShader.replace('#include <begin_vertex>',`vec2 gS=vec2(46.,40.),gQ=fract(aP.xy-gO/gS+.5)-.5,gW=gO+gQ*gS;vec4 gM=texture2D(hT,gW/${TAILLE}.+.5);
+     float gK=step(.6,gM.g)*(.62+.5*fract(aP.z*7.)+step(.88,fract(aP.z*29.))*.75)*smoothstep(.5,.43,abs(gQ.y)),gH=position.y,gT=aP.z*43.;vec2 gR=mat2(cos(gT),sin(gT),-sin(gT),cos(gT))*position.xz;
+     float gV=sin(uT*1.6+gW.x*.55+gW.y*.35)*.6+sin(uT*2.7+gW.x*1.4-gW.y*.8)*.25;vec2 gD=gW-gJ;float gP=max(0.,1.-length(gD)/1.05);
+     vec2 gE=vec2(gV*.11,gV*.05)*gH*gH+gD/(length(gD)+.01)*gP*.3*gH;vG=gH;vR=fract(aP.z*17.);
+     vec3 transformed=vec3(gW.x+(gR.x+gE.x)*gK,gM.r*4.-3.+gH*.4*gL*gK*(1.-.5*gP),gW.y+(gR.y+gE.y)*gK);`).replace('#include <project_vertex>',COURBE);
+    s.fragmentShader='uniform vec3 gA,gB;varying float vG,vR;\n'+s.fragmentShader.replace('#include <color_fragment>','diffuseColor.rgb=mix(gA,gB,vG*(.6+.4*vR))*(.86+.22*vR);')};
+  const o=new THREE.Mesh(g,m);o.frustumCulled=false;o.receiveShadow=true;monde.add(o);return o})();
+function semer(){const z=zone;herbe.visible=z!==2&&!neigeux();if(saison<0)return;const [r_,g_,b_]=SAISONS[saison].h,c=(k,d)=>[r_,g_,b_].map((v,i)=>min(1,(v*k+d[i])/255));uH.a.value.setRGB(...c(.6,[-6,10,-4])).convertSRGBToLinear();uH.b.value.setRGB(...c(1.08,[44,34,-6])).convertSRGBToLinear();uH.l.value=z===3?1.5:z===1?.85:1}
 semer();
 /* place le décor de la zone courante */
 const saisonVoulue=()=>zone?zone+3:floor((S.jour-1)/4)%4;
 function montreZone(){if(conv)finConv();if(service){service.places.forEach(v=>{if(v)v.cli=null});service=null;for(let i=0;i<3;i++)$('#cl'+i).hidden=true}finPeche();viderFaune();relief();const lit=solides.filter(s=>s.lit);
   solides.splice(0,solides.length,...fixes[zone],...lit);changeSaison(saisonVoulue());if(!batis[zone])batirIlot();solides.splice(0,solides.length,...fixes[zone],...lit);semer();
-  touffes.forEach((M,i)=>{if(M)M.visible=i===zone&&!neigeux()});
   voirBateau();const Z=ZONES[zone];lampes.forEach((l,i)=>{l.position.set(...(zone?Z.lam:LAMPE0)[i]);l.color.setHex(zone?Z.coul:0xffc46b)});placerMarin()}
 function placerMarin(){const q=ZONES[zone].q,g=tous.find(v=>v.id==='gasp');barque.position.set(q.x+2.35,EAU+.12,q.z0+6);barque.rotation.set(0,PI,0);if(g){g.ile=zone;g.x=q.x+1.9;g.z=q.z0-1.2;if(haut(g.x,g.z)<-.6)g.z-=1}}
 /* chaque zone garde ses arbres, fleurs, objets… : ceux de la zone courante sont dans S */
@@ -947,7 +969,7 @@ function creerMonde(){
 }
 const MEL={'blanc+rouge':'rose','jaune+rouge':'ocre','bleu+rouge':'violet','blanc+bleu':'violet'};
 function nouveauJour(premier){
-  const s=saisonVoulue();if(s!==saison){changeSaison(s);touffes.forEach((M,i)=>{if(M)M.visible=i===zone&&!neigeux()})}
+  const s=saisonVoulue();if(s!==saison){changeSaison(s);semer()}
   S.meteo=premier?0:rnd()<.27?1:0;
   jourZone();S.lj=S.jour;GENS.forEach(demande);if(!premier&&!visite){ventesDeNuit();if(enJeu)arriveeTouristes()}
   S.shop=[...MEUBLES].sort(()=>rnd()-.5).slice(0,6);
@@ -980,12 +1002,13 @@ function migre(){for(const k of ['hist','chap','chj'])S[k]=S[k]||{};
     for(const a of S.arbres)if(a.t==='coco'&&cote(a.x,a.z)>7){const p=lieu(1.4,true);if(p){a.x=p.x;a.z=p.z}}
     S.objets=S.objets.filter(o=>!(['coqR','coqS','etoile'].includes(o.k)&&cote(o.x,o.z)>7));
     if(S.bat&&!S.bat.ile)Object.assign(S.bat,mouillage(0));nouvelleTerre();for(let i=solides.length;i--;)if(!solides[i].fixe)solides.splice(i,1)}
+  if(S.v<8){S.v=8;separeBarbe(S.tenue)}
   /* les traits du visage ont leurs valeurs par défaut dans tenueDe */
   S.rec=S.rec||{};S.iles=S.iles||{};S.vz=S.vz||{};S.qu=S.qu||0;
   GENS.forEach(v=>{if(!S.dem[v.id])demande(v)})}
 const MEUBLES=['chaise','table','lampe','plante','tapis','canape','etagere','aqua','poele','banc','hamac','armoire'];
 const RECETTES=[['chaise',{bois:4}],['banc',{bois:5}],['table',{bois:6,pomme:1}],['lanterne',{pierre:5}],['carillon',{coqR:2,coqS:1,branche:3}],['epouv',{branche:6,herbe:4,f_rouge:1}],['hamac',{bois:4,herbe:8}],['etagere',{bois:10}],['poele',{pierre:8,bois:2}],['plante',{pierre:1,herbe:6}],['appat',{coqR:1,herbe:2}],['lampelave',{obsi:4,pierre:2}],['sculpt',{cristal:5}],['totem',{bois:5,orchi:3}]];
-function changeSaison(s){saison=s;taille();peindreSol(s);if(!zone)batir()}
+function changeSaison(s){saison=s;taille();semer();peindreSol(s);if(!zone)batir()}
 
 /* ───────── Intérieur ───────── */
 const IX=300;let interieur=false;const LX=[6,7.5,9,11],LZ=[5,6,7,8];let gInt;
@@ -1299,7 +1322,7 @@ const quitte=()=>{parRetour=true;fermer()};
 
 /* ───────── Création du personnage ───────── */
 let onglet='peau',famille='lisses';const mines=new Map();let fileMines=[];
-const memeTete=(o,t,k,v)=>[o.peau,o.ch,...['coif','chap','cA','me','yx','cY','sc','nz','bc','bb','mL','mJ','mM','cM'].map(q=>q===k?v:t[q])].join();
+const memeTete=(o,t,k,v)=>[o.peau,o.ch,...['coif','chap','cA','me','yx','cY','sc','nz','bc','bb','ms','mL','mJ','mM','cM'].map(q=>q===k?v:t[q])].join();
 /* petit portrait : la tête du joueur avec un seul trait changé */
 const portrait=(o,pres)=>{const t=tenueDe(o);icone('pomme');const m=new THREE.Mesh(geo([...vetir(o).tete]),MATICONE);m.rotation.y=pres?0:.3;s2.add(m);if(pres){c2.position.set(0,-.02,1.9);c2.lookAt(0,-.02,0)}else{c2.position.set(0,.12,3.5);c2.lookAt(0,-.02,0)}R2.setSize(256,256,false);R2.render(s2,c2);const u=R2.domElement.toDataURL();R2.setSize(128,128,false);s2.remove(m);return u};
 function mine(k,v,pres){const t={...tenueDe(S),[k]:v};if(k==='coif'&&PERSONNAGE.CACHE.includes(t.chap))t.chap='aucun';const cle=memeTete(S,t)+(pres?'p':'');if(mines.has(cle))return mines.get(cle);
@@ -1318,7 +1341,7 @@ function pageCreer(){const P=PERSONNAGE,t=tenueDe(S),
   if(onglet==='traits')h+='<h3>Nez</h3>'+choix('nz',noms(P.NEZ),1)+'<h3>Bouche</h3>'+choix('bc',noms(P.BOUCHES),1);
   if(onglet==='cheveux')h+=coul('ch','Couleur des cheveux',S.ch,P.TEINTS)+'<h3>Coiffure</h3><div class="onglets fin">'+[...Object.keys(FAMILLES),'couvrir'].map(f=>'<button data-famille="'+f+'" aria-pressed="'+(famille===f)+'" class="'+(famille===f?'on':'')+'">'+f[0].toUpperCase()+f.slice(1)+'</button>').join('')+'</div>'+
     (famille==='couvrir'?choix('chap',[['aucun','Cheveux visibles'],...P.CACHE.map(i=>[i,CHAPEAUX[i][0]])])+coul('cA','Couleur du tissu',t.cA,TEINTES):choix('coif',FAMILLES[famille].filter(i=>!COIFFES[i][2]||S.garde['coif_'+i]).map(i=>[i,COIFFES[i][0]]))+(famille==='autres'?'<p>D\'autres coupes un peu folles t\'attendent au salon de Frisette.</p>':''));
-  if(onglet==='barbe')h+=choix('bb',noms(P.BARBES),1);
+  if(onglet==='barbe')h+=coul('ch','Couleur des cheveux et de la barbe',S.ch,P.TEINTS)+'<h3>Moustache</h3>'+choix('ms',noms(P.MOUSTACHES),1)+'<h3>Barbe</h3>'+choix('bb',noms(P.BARBES),1);
   if(onglet==='tenue')h+='<h3>Vêtement</h3>'+vet('haut',HAUTS)+coul('cH','Haut',t.cH,TEINTES)+coul('cB','Bas',t.cB,[['#3c5a78','jean'],...TEINTES])+coul('cS','Chaussures',t.cS,[['#7a4a30','cuir'],...TEINTES])+'<h3>Sur la tête</h3>'+vet('chap',CHAPEAUX)+'<h3>Accessoire</h3>'+vet('acc',ACCES)+coul('cA','Chapeau et accessoire',t.cA,TEINTES);
   return h}
 function auHasard(){const h=PERSONNAGE.hasard(Object.keys(COIFFES).filter(i=>!COIFFES[i][2]));S.peau=h.peau;S.ch=h.ch;S.tenue={...tenueDe(S),...h.t,cH:pick(TEINTES)[0],chap:'aucun',me:''};habiller(S);prendreOutil(outil);garde()}
@@ -1352,9 +1375,9 @@ function nettoie(d){
    fleurs:liste(d.fleurs,o=>a(COULF,o.c)&&{c:o.c,e:o.e?1:0}),objets:liste(d.objets,o=>objet(o.k)&&{k:o.k}),traces:liste(d.traces,()=>({})),rochers:liste(d.rochers,o=>({c:ent(o.c,0,5)})),
    poses:liste(d.poses,o=>objet(o.k)&&I[o.k].cat==='meuble'&&{k:o.k,r:ent(o.r,0,3),i:o.i?1:0})});
   const iles={};for(const z of [1,2,3]){const L=d.iles&&typeof d.iles==='object'&&d.iles[z];if(L&&typeof L==='object')iles[z]={...listes(L),j:ent(L.j,0,1e5)}}
-  const t=d.tenue&&typeof d.tenue==='object'?d.tenue:null,ref=tenueDe(n);
+  const t=d.tenue&&typeof d.tenue==='object'?ent(d.v,1,99,1)<8?separeBarbe({...d.tenue}):d.tenue:null,ref=tenueDe(n);
   const V=d.veh&&typeof d.veh==='object'?d.veh:{};
-  const s={...n,v:ent(d.v,5,7,5),veh:{own:dico(V.own,k=>a(GARAGE.L,k),un),c:dico(V.c,(k,v)=>a(GARAGE.L,k)&&!!col(v,''),v=>v),cur:a(GARAGE.L,V.cur)?V.cur:''},codes:dico(d.codes,k=>a(GARAGE.CADEAUX,k),un),jour:ent(d.jour,1,1e5),min:num(d.min,0,1439,480),arg:ent(d.arg,0,1e9),inv:dico(d.inv,objet,v=>ent(v,1,1e5)),
+  const s={...n,v:ent(d.v,5,8,5),veh:{own:dico(V.own,k=>a(GARAGE.L,k),un),c:dico(V.c,(k,v)=>a(GARAGE.L,k)&&!!col(v,''),v=>v),cur:a(GARAGE.L,V.cur)?V.cur:''},codes:dico(d.codes,k=>a(GARAGE.CADEAUX,k),un),jour:ent(d.jour,1,1e5),min:num(d.min,0,1439,480),arg:ent(d.arg,0,1e9),inv:dico(d.inv,objet,v=>ent(v,1,1e5)),
    tenue:t&&{haut:a(HAUTS,t.haut)?t.haut:ref.haut,chap:a(CHAPEAUX,t.chap)?t.chap:ref.chap,acc:a(ACCES,t.acc)?t.acc:ref.acc,coif:a(COIFFES,t.coif)?t.coif:ref.coif,cH:col(t.cH,ref.cH),cB:col(t.cB,ref.cB),cS:col(t.cS,ref.cS),cA:col(t.cA,ref.cA),mJ:col(t.mJ,''),mL:col(t.mL,''),mY:col(t.mY,''),me:col(t.me,''),cM:col(t.cM,'#e0569a'),mM:a(MOTIFS,t.mM)?t.mM:'aucun',cY:col(t.cY,ref.cY),...Object.fromEntries(TRAITS.map(([k,L])=>[k,a(L,t[k])?t[k]:ref[k]]))},
    garde:dico(d.garde,k=>a(I,'t_'+k),un),
    ...listes(d),
@@ -1895,6 +1918,7 @@ function avance(dt){
   const L=innerWidth>760&&titre?-2.6:0,X=interieur?lerp(IX,J.x,.5):titre?J.x+L:scn?scn.x:J.x,Z=interieur?J.z*.5:(scn?scn.z:J.z)+(titre&&innerWidth<=760?1.6:0);
   cx=lerp(cx,X,k);cz=lerp(cz,Z,k);cy=lerp(cy||1,titre?.52:proche,min(1,dt*4));if(cam.aspect<.8&&titre)cy=.75;
   const P=plan&&plan.f(calme?1:clamp((performance.now()-plan.t0)/plan.T,0,1));if(P){cx=P[1][0];cz=P[2]}
+  uH.o.value.set(cx,cz-7);uH.j.value.set(J.x,J.z);
   uX=cx;uF.value=cz;uC.value=interieur?0:P&&P[3]||.0075;const D=19*cy;cam.position.set(cx,D*.62+.9,cz+D*.8);cam.lookAt(cx,.9+(titre?.3:0),cz);
   if(P){cam.position.set(...P[0]);cam.lookAt(...P[1]);planP.set(...P[0]);planL.set(...P[1]);planV=1;planD=1.1}
   else if(planV>0){planV=max(0,planV-dt/planD);const e=sst(0,1,planV);cam.position.lerp(planP,e);cam.lookAt(lerp(cx,planL.x,e),lerp(.9,planL.y,e),lerp(cz,planL.z,e))}
@@ -1911,7 +1935,7 @@ let av=0;function boucle(t){requestAnimationFrame(boucle);const dt=min(.05,(t-av
     if(palierQ&&lent>avant*.9)qualite(0),palierQ=9;/* aucun gain : la limite vient de l'écran */
     else if(lent>.021&&palierQ<2){avant=lent;qualite(++palierQ)}}}}
 let lent=.016,avant=1,vu=0,palierQ=0;
-function qualite(n){const o=n>1?1024:2048;R.setPixelRatio(min(devicePixelRatio||1,[1.75,1,.8][n]));if(soleil.shadow.mapSize.x!==o){soleil.shadow.mapSize.set(o,o);if(soleil.shadow.map){soleil.shadow.map.dispose();soleil.shadow.map=null}}taille()}
+function qualite(n){herbe.geometry.instanceCount=[NH,NH*.6|0,NH*.35|0][n];const o=n>1?1024:2048;R.setPixelRatio(min(devicePixelRatio||1,[1.75,1,.8][n]));if(soleil.shadow.mapSize.x!==o){soleil.shadow.mapSize.set(o,o);if(soleil.shadow.map){soleil.shadow.map.dispose();soleil.shadow.map=null}}taille()}
 /* ───────── Manette (disposition Xbox) ───────── */
 const vibre=(ms,f)=>{const p=pad.actif&&pad.gp;try{p&&p.vibrationActuator&&p.vibrationActuator.playEffect('dual-rumble',{duration:ms,strongMagnitude:f,weakMagnitude:f}).catch(()=>{})}catch(e){}};
 let vise=null,rVise=null;
