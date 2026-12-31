@@ -21,7 +21,7 @@ Jeu de vie en 3D dans le navigateur, en français, avec un univers original. On 
 - `voix.js` : petites voix des habitants (syllabes françaises, formants), hauteur selon `ton`.
 - `archipel.js` : les trois îlots, leurs habitants, la quête, les rêves, les vacanciers.
 
-- `appli.webmanifest`, `icones/` : jeu installable sur l'écran d'accueil, en plein écran. Les marges d'encoche passent par `--sl --sr --sh --sb`, le téléphone couché par la règle `max-height:500px`.
+- `appli.webmanifest`, `icones/` : jeu installable sur l'écran d'accueil, en plein écran. Les marges d'encoche passent par `--sl --sr --sh --sb`, le téléphone couché par la règle `max-height:500px`, debout par `max-width:600px`. `HE()` donne la vraie hauteur : ne jamais lire `innerHeight` directement, iOS se trompe au lancement de l'appli.
 - `audio/` : musiques et ambiances par île, listées dans `PISTES`. Il manque celles de Braise, Givre et Canopée. ElevenLabs doit rester cité (menu et README).
 
 ## Repères dans index.html
