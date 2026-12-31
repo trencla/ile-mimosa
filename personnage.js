@@ -83,12 +83,16 @@ function visage(peau,ch,t){const y=YEUX[t.yx]||YEUX.ronds,ir=t.cY||'#1d1a24',noi
   else if(ir===noir){const [,w,h,a]=y;L.push(['s',noir,s*.19,-.02,.43,w,h,.07,0,0,s*a]);
    if(a)L.push(['s',noir,s*(.19+w*.44*Math.cos(a)),-.02+w*.5*sin(a)+.012,.405,.06,.028,.05,0,s*.5,s*(a+.3)]);
    L.push(['s','#ffffff',s*.19+.02,-.02+h*.26,.46,.036,Math.min(.05,h*.4),.03])}
-  /* yeux de couleur : blanc de l'œil, trait de cils au-dessus, iris clair en bas, pupille et deux reflets */
-  else{const [,w0,h,a]=y,w=w0*1.32,q=Math.min(w*.74,h*.86),v=Math.min(h*.96,q*1.22),X=s*.19,Y=-.02;
-   L.push(['s','#2a2028',X,Y+.016,.421,w*1.08,h*1.06,.062,0,s*.22,s*a],['s','#ffffff',X,Y,.427,w,h,.06,0,s*.22,s*a],
-    ['s','#2a2028',X+s*w*.5*Math.cos(a),Y+w*.5*sin(a)+h*.14,.398,.062,.026,.05,0,s*.5,s*(a+.45)],
-    ['s',mel(ir,'#1d1a24',.38),X,Y,.438,q,v,.054],['s',ir,X,Y-v*.05,.443,q*.84,v*.82,.05],['s',mel(ir,'#ffffff',.38),X,Y-v*.22,.449,q*.56,v*.36,.042],['s','#17141c',X,Y+v*.03,.4505,q*.44,v*.46,.044],
-    ['s','#ffffff',X+q*.17,Y+v*.23,.466,q*.3,v*.27,.024],['s','#ffffff',X-q*.2,Y-v*.2,.463,q*.13,v*.12,.02])}
+  /* yeux de couleur : l'iris remplit l'œil en hauteur et regarde un peu vers le nez, la paupière le coupe en haut ;
+     le blanc ne se voit que sur les côtés, sinon le regard paraît écarquillé */
+  else{const [,w0,h0,a]=y,w=w0*(a?1.16:1.3),h=h0*(a>0?1.22:1.04),A=s*a*.42,q=Math.min(w*.8,h*(h<.12?1.25:.96)),v=h,X=s*.185,Y=-.02,I=X-s*w*.05,cil='#241a1e',cx=Math.cos(A),sx=sin(A);
+   L.push(['s','#fbf7f2',X,Y,.426,w,h,.06,0,s*.2,A],
+    ['s',mel(ir,'#1d1a24',.45),I,Y,.436,q,v,.056,0,s*.12],['s',mel(ir,'#1d1a24',.08),I,Y-v*.09,.441,q*.86,v*.76,.053,0,s*.12],['s',mel(ir,'#ffffff',.3),I,Y-v*.25,.4475,q*.6,v*.32,.043,0,s*.12],
+    ['s','#17141c',I,Y+v*.02,.4485,q*.52,v*.54,.047,0,s*.12],
+    /* paupière : un arc de trois traits, et un cil au coin */
+    ...[-1,0,1].map(u=>{const x=u*w*.33,y_=h*(.475-.12*u*u);return['s',cil,X+x*cx-y_*sx,Y+x*sx+y_*cx,.437-.013*u*s-.006*abs(u),w*.46,.036+h*.05,.062,-.1,s*.2,A-u*.5]}),
+    ['s',cil,X+s*w*.55*cx,Y+s*w*.55*sx+h*.3,.4,.055,.024,.05,0,s*.5,A+s*.5],
+    ['s','#ffffff',I+q*.16,Y+v*.17,.466,q*.27,v*.21,.024],['s','#ffffff',I-q*.17,Y-v*.2,.464,q*.12,v*.09,.018])}
   L.push(['s',t.mJ||mel(peau,'#ff6a6a',.32),s*.33,-.18,.35,t.mJ?.19:.14,t.mJ?.11:.08,.06])}
  const sc=ch==='#fff8ea'?'#b9b2a4':mel(ch,'#1d1a24',.3);
  L.push(...(NEZ[t.nz]||NEZ.petit)[1](mel(peau,'#8a2f1c',.13)),...(BOUCHES[t.bc]||BOUCHES.discrete)[1](t.mL||mel(peau,'#9c2836',.55),!!t.mL),...(SOURCILS[t.sc]||SOURCILS.aucun)[1](sc),...(BARBES[t.bb]||BARBES.aucune)[1](ch,peau));

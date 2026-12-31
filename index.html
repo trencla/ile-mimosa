@@ -1295,7 +1295,7 @@ const quitte=()=>{parRetour=true;fermer()};
 let onglet='peau',famille='lisses';const mines=new Map();let fileMines=[];
 const memeTete=(o,t,k,v)=>[o.peau,o.ch,...['coif','chap','cA','me','yx','cY','sc','nz','bc','bb','mL','mJ','mM','cM'].map(q=>q===k?v:t[q])].join();
 /* petit portrait : la tête du joueur avec un seul trait changé */
-const portrait=o=>{const t=tenueDe(o);icone('pomme');const m=new THREE.Mesh(geo([...vetir(o).tete]),MATICONE);m.rotation.y=.3;s2.add(m);c2.position.set(0,.12,3.5);c2.lookAt(0,-.02,0);R2.setSize(256,256,false);R2.render(s2,c2);const u=R2.domElement.toDataURL();R2.setSize(128,128,false);s2.remove(m);return u};
+const portrait=(o,pres)=>{const t=tenueDe(o);icone('pomme');const m=new THREE.Mesh(geo([...vetir(o).tete]),MATICONE);m.rotation.y=pres?0:.3;s2.add(m);if(pres){c2.position.set(0,-.02,1.9);c2.lookAt(0,-.02,0)}else{c2.position.set(0,.12,3.5);c2.lookAt(0,-.02,0)}R2.setSize(256,256,false);R2.render(s2,c2);const u=R2.domElement.toDataURL();R2.setSize(128,128,false);s2.remove(m);return u};
 function mine(k,v,pres){const t={...tenueDe(S),[k]:v};if(k==='coif'&&PERSONNAGE.CACHE.includes(t.chap))t.chap='aucun';const cle=memeTete(S,t)+(pres?'p':'');if(mines.has(cle))return mines.get(cle);
   icone('pomme');const o=new THREE.Mesh(geo([...teteDe(S,t),...CHAPEAUX[t.chap][2](t.cA),...MOTIFS[t.mM][1](t.cM)]),MATICONE);o.rotation.y=k==='nz'?.5:.3;s2.add(o);
   if(pres){c2.position.set(0,-.02,1.95);c2.lookAt(0,-.06,0)}else{c2.position.set(0,.12,3.5);c2.lookAt(0,-.02,0)}R2.render(s2,c2);const u=R2.domElement.toDataURL();s2.remove(o);o.geometry.dispose();
@@ -1872,7 +1872,7 @@ function avance(dt){
   if(enJeu&&!occupe&&!visite){const m0=floor(S.min/10);S.min+=dt*2;if(floor(S.min/10)!==m0)majHud();if(S.min>=1440){S.min-=1440;S.jour++;const f=interieur;nouveauJour();annonce()}tG+=dt;if(tG>5){tG=0;garde()}}
   if(moi){const y=interieur?0:solY(J.x,J.z);moi.position.set(J.x,y,J.z);moi.rotation.y=leve?tourne(moi.rotation.y,0,.2):J.a;anime(moi,monte?0:v,dt);
     const g=moi.geste;if(g){g.t+=dt;const t=g.t/g.d;moi.bd.rotation.x=t<.45?lerp(-.9,-2.9,t/.45):lerp(-2.9,-.2,(t-.45)/.55);if(t>=1){moi.geste=null;g.r()}}
-    moi.main.visible=!interieur&&!leve;
+    moi.main.visible=!interieur&&!leve&&!(finPan&&quoi==='createur');if(finPan&&quoi==='createur')moi.bd.rotation.x=0;
     if(leve){moi.bg.rotation.x=moi.bd.rotation.x=-2.9;const k=I[Object.keys(I).find(k=>I[k].geo===leve.geometry)];leve.position.set(J.x,y+2.25,J.z);leve.scale.setScalar(k&&k.cat==='insecte'?1.5:1);leve.rotation.set(k&&k.cat==='insecte'?.9:0,sin(uT.value*1.5)*.5,0)}
     if(moi.fete){moi.bg.rotation.x=moi.bd.rotation.x=0;moi.bg.rotation.z=2.6+sin(uT.value*12)*.3;moi.bd.rotation.z=-2.6-sin(uT.value*12)*.3;moi.corps.position.y=abs(sin(uT.value*7))*.22}
     if(peche)moi.bd.rotation.x=-1.05-(peche.e==='combat'?sin(uT.value*(peche.tire?26:9))*.12+.2:0);
