@@ -53,18 +53,21 @@ kbd.A{background:#2e8540}kbd.B{background:#c9302c}kbd.X{background:#2466b8}kbd.Y
 #corps details{background:var(--soft);border-radius:18px;padding:0 16px;margin-bottom:8px}
 #corps summary{min-height:44px;padding:10px 0;font-weight:800;cursor:pointer}
 #corps details p{margin:0 0 10px}#corps .ferme{padding:10px 16px;margin:0 0 8px;color:#3f666a}
-#but{white-space:pre-line}
+#but button{all:unset;display:block;cursor:pointer;box-sizing:border-box;max-width:100%}#but .l1{display:flex;align-items:center;gap:8px;font-weight:800}#but .l1 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#but .l1 em{flex:none;font:800 12px/20px Nunito,sans-serif;background:var(--sun);border-radius:10px;padding:0 8px}
+#but .l1::after{content:"";flex:none;border:5px solid transparent;border-top:7px solid var(--teal);border-bottom:0}#but.ouvert .l1::after{transform:rotate(180deg)}#but.ouvert .l1 span{white-space:normal}#but small{display:none;font-size:inherit;margin-top:5px;opacity:.85}#but.ouvert small{display:block}#but.libre{white-space:pre-line}
+/* pendant la pêche, on ne garde que l'eau et l'action */
+.enpeche #but,.enpeche #outils,.enpeche #lVeh,.enpeche #coach,.enpeche #manche{visibility:hidden}
 .cli{position:fixed;z-index:1;left:0;top:0;background:var(--paper);border-radius:22px;padding:5px 8px 8px;pointer-events:none}.cli img{display:block;width:54px;height:54px}.cli i{display:block;height:7px;border-radius:4px;background:var(--soft);overflow:hidden}.cli u{display:block;height:100%;background:var(--coral)}
 #corps .cou button.sans{width:auto;border-radius:22px;background:var(--soft);padding:0 14px;font-size:14px}
 #dodo{position:fixed;z-index:4;left:50%;top:17%;transform:translateX(-50%);background:var(--deep);color:#fff;border-radius:32px;padding:14px 34px 16px;text-align:center}
 #dodo b{display:block;font:800 52px/1 Grandstander,sans-serif}#dodo span{font-size:18px}
-#chances{left:50%;bottom:142px;transform:translateX(-50%);background:var(--deep);color:#fff;border-radius:18px;padding:7px 16px;font-size:14px;line-height:1.35;text-align:center;width:max-content;max-width:calc(100% - 32px)}#chances b{color:var(--sun)}
+#chances{left:50%;top:calc(18px + var(--sh));transform:translateX(-50%);background:var(--deep);color:#fff;border-radius:18px;padding:6px 15px;font-size:14px;line-height:1.35;text-align:center;width:max-content;max-width:calc(100% - 32px)}#chances b{color:var(--sun)}
 #combat{left:50%;bottom:150px;transform:translateX(-50%);width:min(360px,calc(100% - 40px));background:var(--paper);border-radius:24px;padding:12px 20px 16px}
 #combat p{margin:0 0 6px;font:800 23px/1.1 Grandstander,sans-serif;text-align:center;color:var(--teal)}#combat.tire p{color:#c9302c}
 .ba{display:flex;align-items:center;gap:10px;font-size:14px;margin-top:6px}.ba span{width:58px}.ba i{flex:1;height:18px;border-radius:9px;background:var(--soft);overflow:hidden}.ba u{display:block;height:100%;width:0;background:#2e8540;border-radius:9px}.te u{background:var(--sun)}.te.haut u{background:#e8362c}
 .ra{display:inline-block;border-radius:10px;padding:1px 9px;font-size:13px;font-weight:800;background:#dfe9e4}.ra1{background:#bfe3c4}.ra2{background:#b9d4ff}.ra3{background:var(--sun)}
-.tactile:not(.manette) #combat{bottom:246px}.tactile:not(.manette) #chances{bottom:146px;max-width:200px}
-@media(min-width:701px){.tactile:not(.manette) #combat{bottom:150px}.tactile:not(.manette) #chances{max-width:420px}}
+.tactile:not(.manette) #combat{bottom:246px}
+@media(min-width:701px){.tactile:not(.manette) #combat{bottom:150px}}
 .cause #chances,.cause #combat,.aidee #chances{visibility:hidden}
 #note{left:50%;top:26%;transform:translateX(-50%);text-align:center}
 #note div{background:var(--deep);color:#fff;border-radius:20px;padding:8px 20px;margin-bottom:6px;animation:pop .25s}
@@ -118,10 +121,12 @@ kbd.A{background:#2e8540}kbd.B{background:#c9302c}kbd.X{background:#2466b8}kbd.Y
 #corps textarea{width:100%;height:96px;border:0;border-radius:16px;background:var(--soft);color:var(--ink);padding:12px 14px;font:600 16px/1.35 ui-monospace,Consolas,monospace;resize:vertical;user-select:text;-webkit-user-select:text;overflow-wrap:anywhere;touch-action:auto}
 #msgCode{min-height:24px;font-weight:800}
 .visite #argent,.visite #outils{display:none}
-#carte{position:relative;width:min(100%,72vh);margin:16px auto 0;border-radius:24px;overflow:hidden}
-#carte canvas{width:100%;display:block}
-#carte span{position:absolute;transform:translate(-50%,-50%);background:var(--paper);border-radius:10px;padding:1px 8px;font-size:13px;font-weight:800;white-space:nowrap}
-#carte .disc{background:var(--sun)}#carte .moi{background:var(--coral);color:#fff;z-index:1}
+#carte{position:relative;width:100%;aspect-ratio:1;border-radius:24px;overflow:hidden;container-type:inline-size}#carte canvas{width:100%;height:100%;display:block}
+#carte .pin{position:absolute;transform:translate(-50%,-50%);width:8.8cqw;height:8.8cqw;min-height:0;padding:.4cqw;border-radius:50%;background:var(--paper);box-shadow:0 2px 0 #0a4a5066;opacity:1}#carte .pin img{width:100%;height:100%;display:block}
+#carte .voisin,.listeM b{background:var(--c);color:#fff;font:800 3.4cqw/1 Nunito,sans-serif;border:.6cqw solid var(--paper)}#carte .voisin{width:5.8cqw;height:5.8cqw;padding:0}#carte .pin.on{background:var(--sun);outline:3px solid var(--coral);z-index:1}
+#carte .moi{position:absolute;transform:translate(-50%,-50%);z-index:2;pointer-events:none}#carte .moi i{display:block;width:20px;height:24px;background:var(--coral);clip-path:polygon(50% 0,100% 100%,50% 78%,0 100%);filter:drop-shadow(0 0 0 #fff)}#carte .moi{filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1.5px #fff)}
+.planM{display:grid;gap:16px}.lieuxM p{margin:0 0 10px}.listeM{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:7px}#corps .listeM button{display:flex;align-items:center;gap:8px;text-align:left;padding:4px 10px;min-height:44px;font-size:15px;line-height:1.15;font-weight:800;border-radius:16px;opacity:1}#corps .listeM .on{background:var(--sun)}.listeM img{width:34px;height:34px;flex:none}.listeM b{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:13px;border:0}
+@media(min-width:701px){.planM{grid-template-columns:minmax(0,min(56%,62vh)) minmax(0,1fr);align-items:start}.planM #carte{position:sticky;top:0}}
 #titre{position:fixed;z-index:8;inset:0;display:flex;align-items:center;padding:20px max(6vw,16px);overflow-y:auto;touch-action:pan-y}
 #titre form{width:min(380px,100%);margin:auto 0;background:var(--paper);border-radius:36px;overflow:hidden}
 #titre h1{background:var(--sun);font-size:52px;padding:30px 28px 18px}
@@ -192,14 +197,14 @@ kbd.A{background:#2e8540}kbd.B{background:#c9302c}kbd.X{background:#2466b8}kbd.Y
 @media(max-width:600px) and (orientation:portrait){
  #heure{padding:6px 14px 7px;border-radius:17px}#heure b{font-size:21px}#heure span{font-size:13px}#droite{max-width:none;flex-wrap:nowrap;gap:6px}
  #argent{font-size:15px;line-height:24px;padding:8px 13px;white-space:nowrap}#droite #bMenu{font-size:17px;line-height:24px;padding:8px 17px;min-height:40px}
- #but{top:calc(76px + var(--sh));font-size:13px;max-width:min(212px,52vw);padding:7px 13px}#mini{top:calc(66px + var(--sh))}
+ #but{top:calc(76px + var(--sh));font-size:13px;max-width:min(222px,55vw);padding:7px 13px}#chances{left:calc(16px + var(--sl));top:calc(116px + var(--sh));transform:none;max-width:none;white-space:nowrap;font-size:12.5px;padding:5px 11px;text-align:left}#agir{bottom:calc(218px + var(--sb))}#mini{top:calc(66px + var(--sh))}
  #manche{left:calc(16px + var(--sl))}#outils button{width:46px;height:46px}#pan>div{border-radius:26px}#pan h2{font-size:22px}#corps{padding:14px 16px 18px}
  #carton{top:24%}#carton b{font-size:clamp(44px,15vw,72px)}#dial{font-size:17px;padding:30px 24px 20px}
  #pan.creer>div{height:54vh}#pan.creer .onglets{flex-wrap:nowrap;overflow-x:auto;touch-action:pan-x;scrollbar-width:none}#pan.creer .onglets button{flex:none}#pan.creer .pied button{padding:8px 10px}}
 /* téléphone couché : tout se resserre */
 @media(max-height:500px) and (orientation:landscape){
  #heure{padding:5px 14px 6px;border-radius:16px;top:calc(8px + var(--sh))}#heure b{font-size:20px;display:inline-block;margin-right:8px}#heure span{font-size:13px}
- #but{top:calc(48px + var(--sh));font-size:12.5px;line-height:1.25;max-width:min(236px,30vw);padding:6px 12px;border-radius:13px}
+ #but{top:calc(48px + var(--sh));font-size:12.5px;line-height:1.25;max-width:min(250px,31vw);padding:6px 12px;border-radius:13px}
  #droite{top:calc(8px + var(--sh))}#argent{font-size:16px;line-height:22px;padding:7px 14px}#droite #bMenu{font-size:17px;line-height:24px;padding:6px 18px;min-height:38px}
  #mini{top:calc(52px + var(--sh));--m:clamp(100px,31vh,132px)}#mini span{font-size:12px}
  #outils{bottom:calc(8px + var(--sb));gap:3px;padding:4px}#outils button{width:40px;height:40px;min-height:0}
@@ -208,7 +213,7 @@ kbd.A{background:#2e8540}kbd.B{background:#c9302c}kbd.X{background:#2466b8}kbd.Y
  #grosA{right:calc(18px + var(--sr));bottom:calc(18px + var(--sb))}#grosA button{width:78px;height:78px;font-size:17px}
  .tactile:not(.manette) #lVeh,#lVeh{right:calc(108px + var(--sr));bottom:calc(18px + var(--sb))}#bVeh{min-height:44px;font-size:14px;padding:3px 13px 3px 6px}#bVeh img{width:34px;height:34px}
  #dial{bottom:calc(10px + var(--sb));font-size:17px;padding:26px 28px 14px;min-height:96px;border-radius:32px 32px 32px 10px}#dial p{min-height:44px}#choix{margin-top:6px}#choix button{min-height:40px;padding:6px 14px}
- .tactile:not(.manette) #combat,#combat{bottom:calc(66px + var(--sb))}.tactile:not(.manette) #chances,#chances{bottom:calc(108px + var(--sb))}
+ .tactile:not(.manette) #combat,#combat{bottom:calc(66px + var(--sb))}#chances{top:calc(10px + var(--sh));font-size:13px;padding:5px 13px}
  #pan header{padding:7px 10px 7px 20px}#pan h2{font-size:20px}#corps{padding:12px 18px 16px}.pied{padding:7px 14px}
  #pan.creer #corps{padding-top:10px}#pan.creer .onglets{flex-wrap:nowrap;overflow-x:auto;touch-action:pan-x;scrollbar-width:none;margin-bottom:10px}#pan.creer .onglets button{flex:none;min-height:40px;padding:6px 12px}#pan.creer .pied button{min-height:40px;padding:6px 10px}
  #titre{align-items:center}#titre h1{font-size:32px;padding:12px 22px 6px}#titre .c{padding:8px 22px 14px;gap:8px}
@@ -1331,7 +1336,7 @@ const CONSEILS=[
  {k:'fruits',t:'Des fruits à cueillir',ic:'pomme',x:()=>'Secoue l\'arbre, puis ramasse ce qui tombe. Un fruit se vend, se mange pour courir plus vite, ou se plante pour faire un nouvel arbre.',q:()=>S.arbres.some(a=>a.f>0&&hypot(a.x-J.x,a.z-J.z)<3),fait:()=>S.st.fruit>0},
  {k:'ramasser',t:'Ramasse tout ce qui traîne',ic:'coqR',x:()=>'Coquillages, branches, herbes : tout se vend chez Barnabé, et les matériaux servent à fabriquer des meubles à l\'établi. Il en repousse chaque matin.',q:()=>presDe(S.objets,2.6),fait:()=>S.jour>3},
  {k:'voisins',t:'Les habitants',ic:'m_livre',x:()=>'Parle-leur chaque jour. Ils te demandent des services bien payés, deviennent tes amis, et finissent par te raconter leur histoire.',q:()=>(S.st.connu||0)>=1,fait:()=>S.st.service>0},
- {k:'peche',t:'À quoi sert la pêche ?',ic:'truite',x:()=>'À gagner des perles et à remplir le musée. Prends la canne au bord de l\'eau, lance, et attends que ça morde. Ensuite, maintiens pour tirer et relâche avant que la ligne casse. Les poissons rares sortent la nuit.',q:()=>outil===2||eauPres(),fait:()=>S.st.poisson>1},
+ {k:'peche',t:'À quoi sert la pêche ?',ic:'truite',x:()=>'À gagner des perles et à remplir le musée. Prends la canne au bord de l\'eau, lance, et attends que ça morde. Ensuite, maintiens pour tirer et relâche avant que la ligne casse. Les poissons rares sortent la nuit, et ça mord mieux à l\'aube, au crépuscule ou sous la pluie.',q:()=>outil===2||eauPres(),fait:()=>S.st.poisson>1},
  {k:'insectes',t:'Les insectes',ic:'morpho',x:()=>'Prends le filet et approche doucement : si tu cours, ils s\'envolent. Ils changent selon la saison et l\'heure.',q:()=>outil===1||!!idee&&idee[0]===1,fait:()=>S.st.insecte>1},
  {k:'fossiles',t:'Une croix au sol ?',ic:'f_dent',x:()=>'Prends la pelle et creuse dessus : il y a un fossile. Quatre croix apparaissent chaque matin sur l\'île.',q:()=>presDe(S.traces,3.5)||outil===4,fait:()=>S.st.fossile>1},
  {k:'arroser',t:'Faire pousser des fleurs',ic:'f_rose',x:()=>'Arrose tes fleurs : le lendemain, de nouvelles peuvent pousser à côté. Deux couleurs voisines donnent parfois une couleur rare.',q:()=>outil===5,fait:()=>S.st.pousse>0},
@@ -1572,12 +1577,15 @@ function dessine(){
   if(quoi==='collection'){const G=(t,L)=>`<h3>${t} : ${L.filter(k=>S.don[k]).length} sur ${L.length}</h3><div class="gr">${L.map(k=>{const o=I[k],v=S.vu[k]||S.don[k];const q=o.cat==='fossile'?'':`<small>${o.cat==='poisson'?{r:'Rivière',m:'Mer',e:'Étang'}[o.l]:{v:'En vol',s:'Au sol',t:'Sur un tronc'}[o.l]}, ${{a:'jour et nuit',j:'le jour',n:'la nuit'}[o.h]}${o.ile?'<br>'+ZONES[o.ile].n:''}</small>`;const rr=o.cat==='fossile'?'':`<span class="ra ra${rarete(k)}">${RAR[rarete(k)]}</span>`;return `<div class="${v?'':'inc'}">${img(k)}${v?o.n:'Inconnu'}${rr}${S.don[k]?'<small>Exposé au musée'+(S.rec[k]?'<br>Record : '+S.rec[k]+' cm':'')+'</small>':q}</div>`}).join('')}</div>`;
     const Zn=(T,n)=>ZONES.map((Z,i)=>G(n+', '+Z.n,T.map(p=>p[0]).filter(k=>I[k].ile===i))).join('');h=Zn(PO,'Poissons')+Zn(IN,'Insectes')+G('Fossiles',FO.map(p=>p[0]))}
   if(quoi==='histoires')h=pageHistoires();
-  if(quoi==='carte'){const px=(x,z)=>`left:${(x/TAILLE+.5)*100}%;top:${(z/TAILLE+.5)*100}%`,m=interieur?LIEUX.maison:J;h=(visite||nav?'':'<p style="margin-top:0">Touche un lieu : un chemin de lumière te guidera.'+(guide?' <button data-aller="">Arrêter le guide</button>':'')+'</p><div class="gr">'+reperes().filter(o=>o.ic).map(o=>'<button data-aller="'+o.k+'" class="'+(guide&&guide.k===o.k?'on':'')+'">'+img(o.ic)+o.n+'</button>').join('')+'</div>')+`<div id="carte">${reperes().filter(o=>!['ponton','conv'].includes(o.k)).map(o=>`<button data-aller="${o.k}" class="${guide&&guide.k===o.k?'on':''}" style="${px(o.bx===undefined?o.x:o.bx,(o.bz===undefined?o.z:o.bz)+(LIEUX[o.k]&&LIEUX[o.k].m||0))}">${o.n}</button>`).join('')}<button data-aller="ponton" style="${px(ZONES[zone].q.x,ZONES[zone].q.z1)}">Ponton</button>${conv&&conv.s?`<button data-aller="conv" class="on" style="${px(conv.x,conv.z-4)}">Discussion</button>`:""}<span class="moi" style="${px(m.x,m.z+4)}">Toi</span></div>`;}
+  if(quoi==='carte'){/* la carte montre des icônes, la liste à côté dit leur nom */
+   const V=zone?ZONES[zone].R+15:60,px=(x,z)=>`left:${clamp((x/V/2+.5)*100,4,96)}%;top:${clamp((z/V/2+.5)*100,4,96)}%`,m=interieur?LIEUX.maison:J,L=reperes(),sur=o=>guide&&guide.k===o.k?'on':'',fige=visite||nav,att=o=>fige?'disabled':'data-aller="'+o.k+'"';
+   h='<div class="planM"><div id="carte">'+L.map(o=>'<button '+att(o)+' aria-label="'+esc(o.n)+'" class="'+(o.ic?'pin ':'pin voisin ')+sur(o)+'" style="'+px(o.bx===undefined?o.x:o.bx,o.bz===undefined?o.z:o.bz)+(o.ic?'':';--c:'+(o.c||'#0f6d73'))+'">'+(o.ic?'<img alt="" src="'+icone(o.ic)+'">':esc(o.n[0]))+'</button>').join('')+'<span class="moi" style="'+px(m.x,m.z)+'"><i style="transform:rotate('+Math.round((PI-J.a)*57.3)+'deg)"></i></span></div><div class="lieuxM">'+(guide?'<p><button class="go" data-aller="">Arrêter le guide</button></p>':fige?'':'<p>Touche un lieu, un chemin de lumière t\'y mène.</p>')+
+    '<div class="listeM">'+L.filter(o=>o.ic).map(o=>'<button '+att(o)+' class="'+sur(o)+'"><img alt="" src="'+icone(o.ic)+'">'+esc(o.n)+'</button>').join('')+'</div>'+(L.some(o=>!o.ic)?'<h3>Chez les voisins</h3><div class="listeM">'+L.filter(o=>!o.ic).map(o=>'<button '+att(o)+' class="'+sur(o)+'"><b style="--c:'+(o.c||'#0f6d73')+'">'+esc(o.n[0])+'</b>'+esc(o.n)+'</button>').join('')+'</div>':'')+'</div></div>'}
   if(quoi==='menu')h=`<p style="margin-top:0"><button data-a="son" class="go">${S.son?'Couper le son':'Remettre le son'}</button> <button data-a="vm">Musique : ${NIVEAUX[volume('vm')]}</button> <button data-a="va">Ambiance : ${NIVEAUX[volume('va')]}</button> <button data-a="vv">Voix : ${NIVEAUX[volume('vv')]}</button> <button data-a="mc">Mini-carte : ${MODES_MINI[modeMini()]}</button> ${pleinPossible()?'<button data-a="plein">'+(enPlein()?'Quitter le plein écran':'Plein écran')+'</button> ':''}<button data-a="testson">Tester le son</button> <button data-a="amis">Mes amis et visites</button> <button data-a="hist">${S.hq?'Afficher':'Masquer'} l'histoire</button> <button data-a="titre">Écran titre</button></p><h3>Commandes</h3><p>Se déplacer : flèches ou ZQSD. Courir : Maj.<br>Agir, parler, utiliser l'outil : Espace.<br>Choisir un outil : touches 1 à 6. Sac : B. Garde-robe : T. Histoires : H. Carte : M.<br>Monter sur ton véhicule ou en descendre : V.<br>Ouvrir le menu : Y ou Échap, puis flèches et Entrée.<br>Sur téléphone : manette à gauche, bouton Action à droite.</p><h3>Manette : ${pad.bloque?'bloquée par cette page':pad.la?'connectée':'aucune détectée'}</h3><p>${pad.la?'':'Branche-la, clique dans le jeu, puis appuie sur un de ses boutons.<br>'}Stick gauche ou croix : se déplacer. Stick à fond ou RT : courir.<br>A : agir, parler, valider. B : véhicule dehors, retour dans les menus.<br>LB et RB : changer d'outil. LT : prendre l'outil proposé.<br>X : sac. Y ou Menu : le menu. View : carte.<br>Dans les menus : stick ou croix pour choisir, stick droit pour défiler.</p>${appliIOS?'<p style="font-size:13px">Écran : '+[innerWidth,window['inner'+'Height'],Math.round(document.body.getBoundingClientRect().height),screen.width,screen.height,HE()].join(' · ')+'</p>':''}<h3>Bon à savoir</h3><p>Une journée dure environ douze minutes, une saison quatre jours. Dors dans ton lit pour passer au lendemain. La partie est enregistrée toute seule dans ce navigateur.</p><p>Musique et ambiance de l'île créées avec Eleven Music et ElevenLabs (elevenlabs.io).</p><h3>Amitiés</h3>${GENS.map(v=>`<div class="li"><span><b>${v.n}</b>${S.am[v.id]===undefined?'Pas encore rencontré':`Amitié ${floor(S.am[v.id])} sur 10`}</span></div>`).join('')}`;
   corps.innerHTML=h;
   if(quoi==='createur'){const v=fileMines.length;fileMines=[...corps.querySelectorAll('[data-mine]')].filter(e=>{const [k,x]=e.dataset.mine.split(':'),t={...tenueDe(S),[k]:x};if(k==='coif'&&PERSONNAGE.CACHE.includes(t.chap))t.chap='aucun';const u=mines.get(memeTete(S,t)+(e.dataset.pres?'p':''));if(u)e.src=u;return!u});if(!v)requestAnimationFrame(dessineMines)}
   if(quoi==='code'&&enJeu)codeIle().then(c=>{const z=$('#monCode');if(z)z.value=c});
-  if(quoi==='carte'){const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');x.drawImage(cSol,0,0,512,512);const d=x.getImageData(0,0,512,512);for(let j=0;j<512;j++)for(let i=0;i<512;i++){if(bases[(j*2*N+i*2)*2]<EAU){const k=(j*512+i)*4;d.data[k]=46;d.data[k+1]=164;d.data[k+2]=190}}x.putImageData(d,0,0);$('#carte').prepend(c)}
+  if(quoi==='carte'){const c=document.createElement('canvas'),V=zone?ZONES[zone].R+15:60,k=1024/TAILLE;c.width=c.height=640;c.getContext('2d').drawImage(vueHaut(),512-V*k,512-V*k,2*V*k,2*V*k,0,0,640,640);$('#carte').prepend(c)}
 }
 corps.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;son('clic');
   if(b.dataset.k){if(quoi==='choix')return fermer(b.dataset.k);pSel=b.dataset.k;return dessine()}
@@ -1721,10 +1729,12 @@ function parts(L,m){const W=[60,26,12,3].map((w,r)=>r>1?w*m:r?w*sqrt(m):w),n=[0,
 const tirage=(L,m=1)=>{const {n,p}=parts(L,m);let r=rnd();for(const k of [...L].sort(()=>rnd()-.5)){const q=rarete(k);if((r-=p[q]/n[q])<=0)return k}return L[0]};
 const poissonsIci=(x,z)=>PO.map(p=>p[0]).filter(k=>actif(I[k],typeEau(x,z)));
 let tCh=0;
-function majChances(dt){if((tCh-=dt)>0)return;tCh=.4;const el=$('#chances');let L=null;
-  if(enJeu&&!visite&&outil===2&&!interieur&&(!occupe&&!peche||peche&&peche.e!=='combat'))for(const d of [2.6,3.2,2,3.8]){const p=peche||devant(d);if(eauEn(p.x,p.z)){L=poissonsIci(p.x,p.z);break}}
-  el.hidden=!L||!L.length;if(el.hidden)return;const f=faveur(),{p}=parts(L,f.m);
-  el.innerHTML=p.map((q,r)=>q?RAR[r]+' <b>'+max(1,Math.round(q*100))+' %</b>':'').filter(Boolean).join(' · ')+(f.L.length?'<br>Favorisé par '+f.L.join(', ')+(S.appat>0?' (appât : '+S.appat+')':''):'<br>Mieux à l\'aube, au crépuscule ou sous la pluie')}
+/* chances de pêche : un mot discret en haut, seulement avant de lancer, et quelques secondes */
+let chTxt='',chT=0;
+function majChances(dt){if((tCh-=dt)>0)return;tCh=.4;document.body.classList.toggle('enpeche',!!peche);const el=$('#chances');let L=null;
+  if(enJeu&&!visite&&outil===2&&!interieur&&!occupe&&!peche)for(const d of [2.6,3.2,2,3.8]){const p=devant(d);if(eauEn(p.x,p.z)){L=poissonsIci(p.x,p.z);break}}
+  if(!L||!L.length){el.hidden=true;if(!peche)chTxt='';return}const f=faveur(),{p}=parts(L,f.m),t=p.map((q,r)=>q?RAR[r]+' <b>'+max(1,Math.round(q*100))+' %</b>':'').filter(Boolean).join(' · ')+(S.appat>0?' · Appâts <b>'+S.appat+'</b>':'');
+  if(t!==chTxt){chTxt=t;chT=5;el.innerHTML=t}chT-=.4;el.hidden=chT<=0}
 const gOmb=geo([['o','#fff',0,0,.06,.34,.02,.75],['k','#fff',0,0,-.42,.3,.34,.02,1.57]]);
 const ombres=[];
 function ombre(x,z){const L=poissonsIci(x,z);if(!L.length)return;const k=tirage(L,faveur().m),o=mesh(gOmb,OMBRE,false);o.scale.setScalar(.65+I[k].t*.32);o.position.set(x,EAU+.03,z);o.renderOrder=2;monde.add(o);const f={o,k,a:rnd(6.28),t:0};ombres.push(f);return f}
@@ -1892,7 +1902,16 @@ function majCiel(dt){const h=(finPan&&quoi==='createur'?660:S?S.min:600)/60,i=ma
 
 /* ───────── Affichage ───────── */
 let hudT=null;
-function majHud(){if(!S||!enJeu)return;const m=floor(S.min/10)*10,t=`${String(floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`;$('#hh').textContent=t;$('#jj').textContent=`Jour ${S.jour}, ${SAISONS[saison].n}`;$('#argent').textContent=fmt(S.arg);const b=BUTS[S.but];$('#but').hidden=!b&&!visite;if(visite)$('#but').textContent='Tu visites l\'île de '+S.nom;else if(service){$('#but').hidden=false;$('#but').textContent='Boutique ouverte : '+max(0,floor(service.t))+' s\nVentes : '+service.n+' · '+fmt(service.g)}else{const L=[];if(b)L.push('Objectif : '+b[0]);if(Q()&&!S.hq&&(S.qu||S.jour>1||S.but>2))L.push('Histoire : '+texteQuete());if(S.mj&&S.mj.j===S.jour&&S.but>=1){const n=S.mj.l.filter(m=>m.f).length;if(n<3)L.push('Missions du jour : '+n+' sur 3')}$('#but').hidden=!L.length;$('#but').textContent=L.join('\n')}}
+function majHud(){if(!S||!enJeu)return;const m=floor(S.min/10)*10,t=`${String(floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`;$('#hh').textContent=t;$('#jj').textContent=`Jour ${S.jour}, ${SAISONS[saison].n}`;$('#argent').textContent=fmt(S.arg);const b=BUTS[S.but];const B_=$('#but');
+  if(visite||service){const t=visite?'Tu visites l\'île de '+S.nom:'Boutique ouverte : '+max(0,floor(service.t))+' s\nVentes : '+service.n+' · '+fmt(service.g);butTxt='';B_.hidden=false;B_.className='hud libre';if(B_.textContent!==t)B_.textContent=t;return}
+  const plus=[],mis=S.mj&&S.mj.j===S.jour&&S.but>=1?S.mj.l.filter(m=>m.f).length:-1;if(Q()&&!S.hq&&(S.qu||S.jour>1||S.but>2))plus.push('Histoire : '+texteQuete());if(mis>=0&&mis<3)plus.push('Missions du jour : '+mis+' sur 3');
+  const un=b?b[0]:plus.shift();B_.hidden=!un;if(!un)return;const k=un+'|'+plus.join('|');if(k===butTxt)return;const neuf_=un!==butUn;butTxt=k;butUn=un;
+  B_.className='hud'+(B_.classList.contains('ouvert')?' ouvert':'');B_.innerHTML='<button aria-expanded="'+B_.classList.contains('ouvert')+'"><div class="l1"><span>'+esc(un)+'</span>'+(mis>=0&&mis<3?'<em>'+mis+'/3</em>':'')+'</div>'+plus.map(t=>'<small>'+esc(t)+'</small>').join('')+'</button>';
+  /* un nouvel objectif se montre en entier quelques secondes, puis se replie */
+  if(neuf_)deplieBut(7)}
+let butTxt='',butUn='',tBut=0;
+function deplieBut(s_){$('#but').classList.add('ouvert');clearTimeout(tBut);tBut=setTimeout(()=>$('#but').classList.remove('ouvert'),s_*1000)}
+$('#but').onclick=()=>{const B_=$('#but');if(B_.classList.contains('libre'))return;if(B_.classList.contains('ouvert')){clearTimeout(tBut);B_.classList.remove('ouvert')}else deplieBut(10)};
 const touche=(m,c)=>pad.actif?`<kbd class="m ${m}">${m}</kbd>`:`<kbd>${c}</kbd>`;
 /* propose l'outil utile à cet endroit : [numéro d'outil, texte] */
 function conseil(){
